@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6f2fa">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>Гардероб · твой образ на сегодня</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="data.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar"><a class="wordmark" href="#today" aria-label="Гардероб — на главную">гардероб<span>✳</span></a><button type="button" class="demo-chip" id="open-about">Демо-капсула <span>↗</span></button></header>
+    <main>
+      <div id="today-screen">
+        <section class="hero"><div class="hero-top"><span class="tiny-label">ОДЕВАЙСЯ В СВОЁМ РИТМЕ</span><button class="weather-chip" id="open-weather" type="button" aria-label="Изменить погоду"><span id="weather-icon">☀</span><span id="weather-summary">+12° · без осадков</span><span class="chevron">⌄</span></button></div><h1>Хороший день<br>начинается<br><em>с твоего образа.</em></h1><p>Меньше «нечего надеть».<br>Больше любимых сочетаний.</p><div class="hero-bottom"><span class="glass-pill">✧ Из твоих вещей</span><span class="hero-caption">сегодня — демо-подборка</span></div></section>
+        <section class="looks-section" aria-labelledby="looks-title"><div class="section-heading"><div><p class="tiny-label">ПАРА МИНУТ ДЛЯ СЕБЯ</p><h2 id="looks-title">Сегодня на работу</h2></div><span class="count" id="looks-count"></span></div><p class="section-note">Готовые сочетания под выбранную погоду</p><div id="outfits" class="outfit-grid"></div></section>
+      </div>
+      <section id="wardrobe-screen" hidden aria-labelledby="wardrobe-title"><div class="page-heading"><p class="tiny-label">ТВОЯ МАЛЕНЬКАЯ КАПСУЛА</p><h1 id="wardrobe-title">Вещи, которые<br>легко сочетать.</h1><p>Пример гардероба · свои фото добавим позже</p></div><div class="category-tabs" id="category-tabs" role="group" aria-label="Категории вещей"><button class="active" data-category="all" type="button">Все</button><button data-category="top" type="button">Верх</button><button data-category="bottom" type="button">Низ</button><button data-category="outerwear" type="button">Слой</button><button data-category="shoes" type="button">Обувь</button></div><div id="wardrobe-items" class="item-grid wardrobe-grid"></div></section>
+      <section id="details" hidden aria-labelledby="details-title"><div class="detail-toolbar"><button id="close-details" type="button" class="round-button" aria-label="Назад к образам">←</button><span class="tiny-label">ОБРАЗ ДЛЯ РАБОТЫ</span><span class="demo-dot">Демо</span></div><h1 id="details-title" tabindex="-1">Твой образ</h1><p class="detail-subtitle">Всё сочетается. Осталось только одеться.</p><div id="detail-collage" class="collage detail-collage"></div><p id="outfit-warning" class="warning" role="status" hidden></p><div class="section-heading"><h2>Что достать из шкафа</h2><span class="small-note">Нажми для замены</span></div><div id="items" class="item-grid"></div></section>
+    </main>
+    <nav class="bottom-nav" aria-label="Главная навигация"><button id="nav-today" class="active" type="button" aria-current="page"><span class="nav-icon">✳</span><span>Сегодня</span></button><button id="nav-wardrobe" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M9 6a3 3 0 1 1 5 2l-2 2v2l9 6a1 1 0 0 1-.5 2h-17a1 1 0 0 1-.5-2l9-6"/></svg><span>Гардероб</span></button><button id="nav-about" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v1"/></svg><span>О демо</span></button></nav>
+  </div>
+  <dialog id="weather-dialog" aria-labelledby="weather-title"><div class="sheet-handle"></div><div class="section-heading"><h2 id="weather-title">Какая сегодня погода?</h2><button class="round-button" data-close="weather-dialog" aria-label="Закрыть настройку погоды" type="button">×</button></div><p>Пока задаём вручную. Прогноз по городу появится позже.</p><form id="weather-form"><label>Температура, °C<input id="temperature" type="number" min="-60" max="60" step="1" inputmode="numeric" value="12" required></label><label>Осадки<select id="precipitation"><option value="dry">Без осадков</option><option value="rain">Дождь</option></select></label><button class="primary full" type="submit">Подобрать образы <span>↗</span></button></form></dialog>
+  <dialog id="replacement" aria-labelledby="replacement-title"><div class="sheet-handle"></div><div class="section-heading"><h2 id="replacement-title">Заменить вещь</h2><button id="cancel-replacement" class="round-button" type="button" aria-label="Закрыть замену">×</button></div><p id="replacement-description">Сначала — подходящее по погоде.</p><button id="toggle-all" type="button" class="text-button" aria-pressed="false">Показать все в категории ↗</button><div id="replacement-items" class="item-grid"></div></dialog>
+  <dialog id="about-dialog" aria-labelledby="about-title"><div class="sheet-handle"></div><div class="section-heading"><h2 id="about-title">Знакомимся с гардеробом</h2><button class="round-button" data-close="about-dialog" type="button" aria-label="Закрыть описание">×</button></div><p>Это демонстрационный гардероб — вещи на фотографиях не принадлежат тебе. Здесь можно выбрать погоду, примерить сочетание и заменить отдельную вещь.</p><p>Пока изменения живут до обновления страницы. Свои фото, сохранение образов и автоматический прогноз добавим позже.</p><p class="small-note">Погодные метки условные: они показывают работу подбора, а не подтверждают свойства товаров. Фотографии загружаются с сайтов источников; для их просмотра нужен интернет.</p><h3>Фотографии вещей</h3><div id="photo-credits" class="photo-credits"></div></dialog>
+</body>
+</html>

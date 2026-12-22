@@ -1,0 +1,115 @@
+{
+  "isDemo": true,
+  "outfits": [
+    {
+      "id": "cold-a",
+      "name": "С рубашкой",
+      "occasion": "work",
+      "weatherBand": "cold",
+      "itemIds": [
+        "shirt",
+        "trousers",
+        "coat",
+        "boots"
+      ],
+      "isDemo": true,
+      "source": "Готовое демонстрационное сочетание"
+    },
+    {
+      "id": "cold-b",
+      "name": "С блузой",
+      "occasion": "work",
+      "weatherBand": "cold",
+      "itemIds": [
+        "blouse",
+        "trousers",
+        "coat",
+        "boots"
+      ],
+      "isDemo": true,
+      "source": "Готовое демонстрационное сочетание"
+    },
+    {
+      "id": "cool-a",
+      "name": "С рубашкой",
+      "occasion": "work",
+      "weatherBand": "cool",
+      "itemIds": [
+        "shirt",
+        "trousers",
+        "trench",
+        "boots"
+      ],
+      "isDemo": true,
+      "source": "Готовое демонстрационное сочетание"
+    },
+    {
+      "id": "cool-b",
+      "name": "С блузой",
+      "occasion": "work",
+      "weatherBand": "cool",
+      "itemIds": [
+        "blouse",
+        "trousers",
+        "trench",
+        "boots"
+      ],
+      "isDemo": true,
+      "source": "Готовое демонстрационное сочетание"
+    },
+    {
+      "id": "mild-a",
+      "name": "С рубашкой",
+      "occasion": "work",
+      "weatherBand": "mild",
+      "itemIds": [
+        "shirt",
+        "trousers",
+        "cardigan",
+        "rainshoes"
+      ],
+      "isDemo": true,
+      "source": "Готовое демонстрационное сочетание"
+    },
+    {
+      "id": "mild-b",
+      "name": "С блузой",
+      "occasion": "work",
+      "weatherBand": "mild",
+      "itemIds": [
+        "blouse",
+        "trousers",
+        "cardigan",
+        "rainshoes"
+      ],
+      "isDemo": true,
+      "source": "Готовое демонстрационное сочетание"
+    },
+    {
+      "id": "hot-a",
+      "name": "С рубашкой",
+      "occasion": "work",
+      "weatherBand": "hot",
+      "itemIds": [
+        "shirt",
+        "trousers",
+        "rainshoes"
+      ],
+      "isDemo": true,
+      "source": "Готовое демонстрационное сочетание"
+    },
+    {
+      "id": "hot-b",
+      "name": "С блузой",
+      "occasion": "work",
+      "weatherBand": "hot",
+      "itemIds": [
+        "blouse",
+        "trousers",
+        "rainshoes"
+      ],
+      "isDemo": true,
+      "source": "Готовое демонстрационное сочетание"
+    }
+  ]
+}
