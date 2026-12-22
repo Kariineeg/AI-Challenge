@@ -1,0 +1,400 @@
+<!doctype html>
+<!--
+КАРКАС «ГАРДЕРОБ» — ВЕСЬ ПРОЕКТ В ОДНОМ ФАЙЛЕ
+Откройте этот файл в браузере. Установка и сборка не нужны.
+Читайте по порядку: 1) оформление; 2) экраны; 3) данные; 4) действия.
+HTML описывает экран, CSS — его внешний вид, JavaScript — работу кнопок.
+Фото загружаются из интернета; остальные функции работают без сервера.
+Изменения образа сбрасываются после обновления страницы.
+-->
+
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6f2fa">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>Гардероб · твой образ на сегодня</title>
+  <!-- 1. ОФОРМЛЕНИЕ: цвета, размеры и расположение элементов на телефоне. -->
+  <style>
+:root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:#29242f;background:#eae5ef;font-synthesis:none;line-height:1.45;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 15% 15%,#f9e3de,transparent 50%),radial-gradient(ellipse at 90% 80%,#d9d3ef,transparent 55%),#eeebf2;min-height:100dvh}
+button,input,select{font:inherit}
+button,a{-webkit-touch-callout:none}
+button{cursor:pointer;border:0;color:inherit;touch-action:manipulation}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #78689a;outline-offset:3px}
+button:active{transform:scale(.98)}
+.app-shell{position:relative;max-width:440px;margin:0 auto;min-height:100dvh;background:#fdfcfe;overflow:clip;box-shadow:0 12px 80px #49375812;padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+.topbar{height:80px;padding:calc(14px + env(safe-area-inset-top)) 24px 12px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.wordmark{font-size:23px;font-weight:650;letter-spacing:-1.1px;color:inherit;text-decoration:none;display:flex;align-items:center;gap:5px}
+.wordmark span{font-size:24px;color:#8773a2}
+.demo-chip{font-size:11px;background:#f2eff5;border:1px solid #e8e2ed;border-radius:20px;min-height:34px;padding:7px 11px}
+.demo-chip span{margin-left:4px}
+main{padding:0 20px}
+.hero{position:relative;isolation:isolate;border-radius:30px;overflow:hidden;padding:22px;min-height:326px;background:radial-gradient(ellipse at 5% 0%,#ffe8cc 0,transparent 60%),radial-gradient(ellipse at 98% 75%,#c6b8eb 0,transparent 70%),radial-gradient(ellipse at 5% 100%,#eac6d5,transparent 70%),#f1dfe8}
+.hero:after{content:"";position:absolute;z-index:-1;inset:30% -55% -60% 0;opacity:.2;border-radius:50%;background:repeating-radial-gradient(ellipse at 50% 50%,transparent 0 15px,#ffffffb3 16px 17px,transparent 18px 24px);transform:rotate(-25deg);pointer-events:none}
+.hero-top{display:flex;flex-direction:column;align-items:flex-start;gap:13px}
+.tiny-label{font-size:9px;font-weight:650;letter-spacing:1.5px;margin:0;color:#706472}
+.hero-top>.tiny-label{font-size:8px;color:#675660}
+.weather-chip{display:flex;align-items:center;gap:7px;background:#ffffffa8;border:1px solid #ffffffab;min-height:36px;border-radius:20px;padding:7px 11px;font-size:12px;font-weight:500;backdrop-filter:blur(16px)}
+#weather-icon{font-size:16px;line-height:1}
+.chevron{margin-left:3px;font-size:15px}
+.hero h1{font-size:34px;font-weight:450;line-height:1.1;letter-spacing:-1.7px;margin:24px 0 12px}
+.hero h1 em{font-style:normal;color:#5a4567}
+.hero p{font-size:12px;color:#665465;line-height:1.5;margin:0}
+.hero-bottom{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:24px}
+.glass-pill{font-size:10px;border:1px solid #ffffffbc;background:#ffffff70;backdrop-filter:blur(10px);padding:7px 10px;border-radius:20px}
+.hero-caption{font-size:9px;color:#66556b}
+.looks-section{margin-top:29px}
+.section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:9px}
+.section-heading .tiny-label{margin-bottom:5px;font-size:8px}
+h2{font-size:21px;line-height:1.2;font-weight:550;letter-spacing:-.7px;margin:0}
+h3{font-size:16px;font-weight:550}
+.count{width:29px;height:29px;border:1px solid #e5dfeb;border-radius:50%;display:grid;place-items:center;font-size:11px;color:#746a7a}
+.section-note{font-size:11px;color:#817785;margin:0 0 16px}
+.outfit-grid{display:grid;gap:18px}
+.outfit-card{background:#fff;border:1px solid #ede8f0;border-radius:25px;padding:10px;overflow:hidden}
+.collage{position:relative;background:#f7f6f7;border-radius:18px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:150px 140px;padding:14px;gap:7px;overflow:hidden}
+.photo-wrap{display:grid;place-items:center;min-width:0;min-height:0;position:relative;overflow:hidden;background:#f7f6f7;border-radius:10px}
+.photo-wrap img{display:block;width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}
+.collage .photo-wrap[data-category="bottom"]{grid-column:2;grid-row:1 / 3}
+.collage .photo-wrap[data-category="top"]{grid-column:1;grid-row:1}
+.collage .photo-wrap[data-category="outerwear"],.collage .photo-wrap[data-category="layer"]{position:absolute;width:37%;height:45%;bottom:8px;left:8px;z-index:1}
+.collage .photo-wrap[data-category="shoes"]{grid-column:1;grid-row:2;align-self:end;height:75px;z-index:2;background:transparent}
+.collage:has(.photo-wrap[data-category="outerwear"]) .photo-wrap[data-category="top"],.collage:has(.photo-wrap[data-category="layer"]) .photo-wrap[data-category="top"]{height:135px}
+.collage:has(.photo-wrap[data-category="outerwear"]) .photo-wrap[data-category="shoes"],.collage:has(.photo-wrap[data-category="layer"]) .photo-wrap[data-category="shoes"]{grid-column:2;grid-row:2;position:absolute;right:5px;bottom:2px;width:40%;height:73px}
+.collage:has(.photo-wrap[data-category="outerwear"]) .photo-wrap[data-category="bottom"],.collage:has(.photo-wrap[data-category="layer"]) .photo-wrap[data-category="bottom"]{height:235px;align-self:start}
+.look-number{position:absolute;left:14px;top:12px;z-index:3;font-size:9px;color:#726777;border:1px solid #e7e0e9;background:#ffffffc9;border-radius:15px;padding:4px 8px;backdrop-filter:blur(8px)}
+.card-content{padding:15px 7px 7px}
+.look-tag{font-size:9px;color:#7a6a7f;letter-spacing:1px;text-transform:uppercase}
+.outfit-card h3{margin:5px 0 4px;font-size:21px;letter-spacing:-.5px}
+.outfit-card p{font-size:11px;color:#817585;margin:0 0 15px}
+.primary{background:#302935;color:#fff;border-radius:40px;padding:14px 19px;font-size:13px;font-weight:500;min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.primary:hover{background:#4b3b58}
+.full{width:100%}
+.primary span{font-size:20px;line-height:1}
+.bottom-nav{position:fixed;z-index:10;bottom:calc(14px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:calc(100% - 40px);max-width:400px;display:flex;align-items:center;gap:4px;padding:7px;border-radius:35px;background:#ffffffeb;border:1px solid #ede7f2;box-shadow:0 8px 30px #4c355721;backdrop-filter:blur(24px)}
+.bottom-nav button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;font-size:10px;background:transparent;border-radius:30px;min-height:48px;color:#817685;padding:8px}
+.bottom-nav button.active{background:#302935;color:#fff}
+.bottom-nav svg{width:19px;height:19px;flex-shrink:0}
+.nav-icon{font-size:23px;line-height:1}
+.page-heading{padding:18px 2px 20px}
+.page-heading h1,#details-title{font-size:31px;font-weight:450;letter-spacing:-1.4px;line-height:1.15;margin:12px 0}
+.page-heading p:not(.tiny-label),.detail-subtitle{font-size:12px;color:#817585}
+.category-tabs{display:flex;gap:7px;overflow-x:auto;margin-bottom:18px;padding:3px 0 6px;scrollbar-width:none}
+.category-tabs button{font-size:12px;white-space:nowrap;min-height:39px;background:#f2eef6;border-radius:25px;padding:9px 16px}
+.category-tabs button.active{background:#302935;color:white}
+.item-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.item{min-width:0;background:#fff;border:1px solid #eee8f1;border-radius:19px;padding:9px;display:flex;flex-direction:column}
+.item .photo-wrap{height:160px}
+.item h3{font-size:12px;line-height:1.4;font-weight:550;margin:10px 3px 5px;min-height:34px;letter-spacing:-.1px}
+.item p{font-size:10px;line-height:1.4;color:#827786;margin:0 3px 9px}
+.item button{margin-top:auto;min-height:39px;border-radius:25px;font-size:11px;justify-content:center;padding:9px}
+.secondary{border:1px solid #e6deeb;background:#f5f1f8;color:#5d4b68;padding:10px 14px;min-height:44px;border-radius:25px}
+.detail-toolbar{display:flex;align-items:center;justify-content:space-between;margin:9px 0 22px}
+.round-button{display:grid;place-items:center;border:1px solid #e9e1ee;background:#fff9;border-radius:50%;width:44px;height:44px;min-width:44px;font-size:22px}
+.detail-toolbar .tiny-label{font-size:9px}
+.demo-dot{font-size:10px;color:#7d6a86}
+#details-title{margin-bottom:8px}
+.detail-subtitle{margin-bottom:22px}
+.detail-collage{margin-bottom:26px;grid-template-rows:170px 170px}
+.detail-collage .photo-wrap[data-category="bottom"]{height:280px!important}
+.detail-collage .photo-wrap[data-category="top"]{height:155px!important}
+.small-note{font-size:10px;color:#837688;line-height:1.6}
+#details .section-heading{margin-bottom:16px}
+#details h2{font-size:18px}
+.warning{background:#fff1dc;color:#755225;padding:12px;border-radius:14px;font-size:12px;margin:0 0 20px}
+.text-button{background:transparent;color:#655174;text-align:left;font-size:12px;padding:5px 0 15px;min-height:44px}
+.empty{font-size:13px;color:#75677e;padding:22px;background:#f2edf6;border-radius:18px;grid-column:1 / -1}
+.image-fallback{font-size:11px;color:#7c6d83;padding:20px;text-align:center}
+.photo-wrap.failed img{display:none}
+.photo-wrap .image-fallback{display:none}
+.photo-wrap.failed .image-fallback{display:block}
+dialog{border:1px solid #eee8f2;background:#fdfcfe;color:#302935;border-radius:30px 30px 0 0;padding:12px 22px calc(28px + env(safe-area-inset-bottom));position:fixed;inset:auto 0 0;margin:0 auto;width:100%;max-width:440px;max-height:87dvh;overflow-y:auto;overscroll-behavior:contain;box-shadow:0 -10px 80px #47364f20}
+dialog::backdrop{background:#241c333d;backdrop-filter:blur(5px)}
+.sheet-handle{width:36px;height:4px;border-radius:10px;background:#d7cddd;margin:0 auto 20px}
+dialog h2{font-size:22px}
+dialog>p{font-size:12px;color:#7c6e84;line-height:1.6}
+#weather-form{display:grid;gap:18px;margin-top:24px}
+label{font-size:12px;font-weight:500;display:grid;gap:8px}
+input,select{width:100%;border:1px solid #dcd2e4;background:#f7f4fa;color:#35283f;padding:14px;border-radius:15px;min-height:50px;font-size:16px}
+#weather-form .primary{margin-top:9px}
+.photo-credits{display:grid;gap:9px;margin-top:15px}
+.photo-credits a{color:#645073;font-size:12px;text-underline-offset:3px;min-height:28px}
+body:has(dialog[open]){overflow:hidden}
+[hidden]{display:none!important}
+@media(min-width:500px){.app-shell{margin:24px auto;min-height:calc(100dvh - 48px);border:1px solid #fff;border-radius:38px}
+.bottom-nav{bottom:24px}
+dialog{border-radius:30px;bottom:24px}
+}
+@media(max-width:350px){main{padding:0 14px}
+.topbar{padding-left:18px;padding-right:18px}
+.hero{padding:18px}
+.hero h1{font-size:30px}
+.hero-caption{font-size:8px}
+.hero-bottom{gap:4px}
+.item .photo-wrap{height:135px}
+.bottom-nav{width:calc(100% - 28px)}
+.small-note{max-width:100px}
+}
+
+  </style>
+
+</head>
+<body>
+  <!-- 2. ЭКРАНЫ: главная, гардероб, образ и всплывающие панели. -->
+  <div class="app-shell">
+    <header class="topbar"><a class="wordmark" href="#today" aria-label="Гардероб — на главную">гардероб<span>✳</span></a><button type="button" class="demo-chip" id="open-about">Демо-капсула <span>↗</span></button></header>
+    <main>
+      <div id="today-screen">
+        <section class="hero"><div class="hero-top"><span class="tiny-label">ОДЕВАЙСЯ В СВОЁМ РИТМЕ</span><button class="weather-chip" id="open-weather" type="button" aria-label="Изменить погоду"><span id="weather-icon">☀</span><span id="weather-summary">+12° · без осадков</span><span class="chevron">⌄</span></button></div><h1>Хороший день<br>начинается<br><em>с твоего образа.</em></h1><p>Меньше «нечего надеть».<br>Больше любимых сочетаний.</p><div class="hero-bottom"><span class="glass-pill">✧ Из твоих вещей</span><span class="hero-caption">сегодня — демо-подборка</span></div></section>
+        <section class="looks-section" aria-labelledby="looks-title"><div class="section-heading"><div><p class="tiny-label">ПАРА МИНУТ ДЛЯ СЕБЯ</p><h2 id="looks-title">Сегодня на работу</h2></div><span class="count" id="looks-count"></span></div><p class="section-note">Готовые сочетания под выбранную погоду</p><div id="outfits" class="outfit-grid"></div></section>
+      </div>
+      <section id="wardrobe-screen" hidden aria-labelledby="wardrobe-title"><div class="page-heading"><p class="tiny-label">ТВОЯ МАЛЕНЬКАЯ КАПСУЛА</p><h1 id="wardrobe-title">Вещи, которые<br>легко сочетать.</h1><p>Пример гардероба · свои фото добавим позже</p></div><div class="category-tabs" id="category-tabs" role="group" aria-label="Категории вещей"><button class="active" data-category="all" type="button">Все</button><button data-category="top" type="button">Верх</button><button data-category="bottom" type="button">Низ</button><button data-category="outerwear" type="button">Слой</button><button data-category="shoes" type="button">Обувь</button></div><div id="wardrobe-items" class="item-grid wardrobe-grid"></div></section>
+      <section id="details" hidden aria-labelledby="details-title"><div class="detail-toolbar"><button id="close-details" type="button" class="round-button" aria-label="Назад к образам">←</button><span class="tiny-label">ОБРАЗ ДЛЯ РАБОТЫ</span><span class="demo-dot">Демо</span></div><h1 id="details-title" tabindex="-1">Твой образ</h1><p class="detail-subtitle">Всё сочетается. Осталось только одеться.</p><div id="detail-collage" class="collage detail-collage"></div><p id="outfit-warning" class="warning" role="status" hidden></p><div class="section-heading"><h2>Что достать из шкафа</h2><span class="small-note">Нажми для замены</span></div><div id="items" class="item-grid"></div></section>
+    </main>
+    <nav class="bottom-nav" aria-label="Главная навигация"><button id="nav-today" class="active" type="button" aria-current="page"><span class="nav-icon">✳</span><span>Сегодня</span></button><button id="nav-wardrobe" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M9 6a3 3 0 1 1 5 2l-2 2v2l9 6a1 1 0 0 1-.5 2h-17a1 1 0 0 1-.5-2l9-6"/></svg><span>Гардероб</span></button><button id="nav-about" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v1"/></svg><span>О демо</span></button></nav>
+  </div>
+  <dialog id="weather-dialog" aria-labelledby="weather-title"><div class="sheet-handle"></div><div class="section-heading"><h2 id="weather-title">Какая сегодня погода?</h2><button class="round-button" data-close="weather-dialog" aria-label="Закрыть настройку погоды" type="button">×</button></div><p>Пока задаём вручную. Прогноз по городу появится позже.</p><form id="weather-form"><label>Температура, °C<input id="temperature" type="number" min="-60" max="60" step="1" inputmode="numeric" value="12" required></label><label>Осадки<select id="precipitation"><option value="dry">Без осадков</option><option value="rain">Дождь</option></select></label><button class="primary full" type="submit">Подобрать образы <span>↗</span></button></form></dialog>
+  <dialog id="replacement" aria-labelledby="replacement-title"><div class="sheet-handle"></div><div class="section-heading"><h2 id="replacement-title">Заменить вещь</h2><button id="cancel-replacement" class="round-button" type="button" aria-label="Закрыть замену">×</button></div><p id="replacement-description">Сначала — подходящее по погоде.</p><button id="toggle-all" type="button" class="text-button" aria-pressed="false">Показать все в категории ↗</button><div id="replacement-items" class="item-grid"></div></dialog>
+  <dialog id="about-dialog" aria-labelledby="about-title"><div class="sheet-handle"></div><div class="section-heading"><h2 id="about-title">Знакомимся с гардеробом</h2><button class="round-button" data-close="about-dialog" type="button" aria-label="Закрыть описание">×</button></div><p>Это демонстрационный гардероб — вещи на фотографиях не принадлежат тебе. Здесь можно выбрать погоду, примерить сочетание и заменить отдельную вещь.</p><p>Пока изменения живут до обновления страницы. Свои фото, сохранение образов и автоматический прогноз добавим позже.</p><p class="small-note">Погодные метки условные: они показывают работу подбора, а не подтверждают свойства товаров. Фотографии загружаются с сайтов источников; для их просмотра нужен интернет.</p><h3>Фотографии вещей</h3><div id="photo-credits" class="photo-credits"></div></dialog>
+  <script>
+// 3. ДАННЫЕ: демонстрационные вещи и ссылки на фотографии.
+// Это примеры из каталогов, а не личные вещи пользователя.
+const wardrobe = { items: [
+  {
+    "id": "shirt", "name": "Белая рубашка оверсайз", "category": "top",
+    "weatherBands": ["cold", "cool", "mild", "hot"], "rainSuitable": false,
+    image: "https://image.hm.com/assets/hm/06/ec/06ecb50d97f65887efdcf55c2d48b3f2afa088aa.jpg?imwidth=720",
+    sourceUrl: "https://www2.hm.com/ja_jp/productpage.1059081001.html", sourceBrand: "H&M"
+  },
+  {
+    "id": "blouse", "name": "Рубашка в голубую полоску", "category": "top",
+    "weatherBands": ["cold", "cool", "mild", "hot"], "rainSuitable": false,
+    image: "https://image.hm.com/assets/hm/6b/28/6b28c716de851d367250f02496c95c9e847242ff.jpg?imwidth=720",
+    sourceUrl: "https://www2.hm.com/en_in/productpage.1256863002.html", sourceBrand: "H&M"
+  },
+  {
+    "id": "trousers", "name": "Свободные чёрные брюки", "category": "bottom",
+    "weatherBands": ["cold", "cool", "mild", "hot"], "rainSuitable": false,
+    image: "https://image.hm.com/assets/hm/7a/2f/7a2f3d22af5c7192c2cb6bb4c804f328ac6d1258.jpg?imwidth=720",
+    sourceUrl: "https://www2.hm.com/tr_tr/productpage.1242622001.html", sourceBrand: "H&M"
+  },
+  {
+    "id": "coat", "name": "Бежевое пальто", "category": "outerwear",
+    "weatherBands": ["cold"], "rainSuitable": true,
+    image: "https://image.hm.com/assets/hm/ad/87/ad87b2214ddee72cafa2c814c0e0ea5f02300c0f_xxl-1.jpg?imwidth=720",
+    sourceUrl: "https://www2.hm.com/en_gb/productpage.0536522001.html", sourceBrand: "H&M"
+  },
+  {
+    "id": "trench", "name": "Лаконичный тренч", "category": "outerwear",
+    "weatherBands": ["cool"], "rainSuitable": true,
+    image: "https://image.hm.com/assets/hm/26/e2/26e23cfb110b798875077437a2498ac46f9943be.jpg?imwidth=720",
+    sourceUrl: "https://www2.hm.com/en_us/productpage.1259407002.html", sourceBrand: "H&M"
+  },
+  {
+    "id": "cardigan", "name": "Серый укороченный кардиган", "category": "layer",
+    "weatherBands": ["mild"], "rainSuitable": false,
+    image: "https://cdn.shopify.com/s/files/1/0772/4983/9422/files/RMXT033_GREY.jpg?v=1714409190",
+    sourceUrl: "https://florencebymillsfashion.com/products/bright-side-cropped-cardi", sourceBrand: "Florence by Mills"
+  },
+  {
+    "id": "boots", "name": "Чёрные ботинки челси", "category": "shoes",
+    "weatherBands": ["cold", "cool", "mild"], "rainSuitable": true,
+    image: "https://aldoshoes.co.uk/cdn/shop/products/wicoeni_black_001-001-043_main_rc_nt_700x889_daddb811-692e-467a-8549-1c11268a5fb3.jpg?v=1658336750&width=533",
+    sourceUrl: "https://aldoshoes.co.uk/collections/womens-quiet-luxury-shoes", sourceBrand: "ALDO"
+  },
+  {
+    "id": "loafers", "name": "Чёрные лоферы", "category": "shoes",
+    "weatherBands": ["cool", "mild", "hot"], "rainSuitable": false,
+    image: "https://backend.platform.tobeblossom.ru/storage/products/081/yhgeLoTWMy.jpg",
+    sourceUrl: "https://tobeblossom.ru/products/400042-black", sourceBrand: "ToBeBlossom"
+  },
+  {
+    "id": "rainshoes", "name": "Белые кожаные кеды", "category": "shoes",
+    "weatherBands": ["mild", "hot"], "rainSuitable": true,
+    image: "https://thursdayboots.com/cdn/shop/files/1024x1024-Encore-White-020724-Side_6eaae8c7-6eac-4593-8f8d-1b3267d347dd_600x413.jpg?v=1724087038",
+    sourceUrl: "https://thursdayboots.com/products/womens-encore-low-top-sneaker-white", sourceBrand: "Thursday"
+  },
+] };
+
+// Четыре диапазона: холодно, прохладно, тепло и жарко.
+const rules = { bands: [{"id": "cold", "minInclusive": null, "maxExclusive": 5}, {"id": "cool", "minInclusive": 5, "maxExclusive": 15}, {"id": "mild", "minInclusive": 15, "maxExclusive": 23}, {"id": "hot", "minInclusive": 23, "maxExclusive": null}] };
+
+// По два заранее составленных образа для каждого диапазона.
+const outfits = { outfits: [
+  {"id": "cold-a", "weatherBand": "cold", "itemIds": ["shirt", "trousers", "coat", "boots"]},
+  {"id": "cold-b", "weatherBand": "cold", "itemIds": ["blouse", "trousers", "coat", "boots"]},
+  {"id": "cool-a", "weatherBand": "cool", "itemIds": ["shirt", "trousers", "trench", "boots"]},
+  {"id": "cool-b", "weatherBand": "cool", "itemIds": ["blouse", "trousers", "trench", "boots"]},
+  {"id": "mild-a", "weatherBand": "mild", "itemIds": ["shirt", "trousers", "cardigan", "rainshoes"]},
+  {"id": "mild-b", "weatherBand": "mild", "itemIds": ["blouse", "trousers", "cardigan", "rainshoes"]},
+  {"id": "hot-a", "weatherBand": "hot", "itemIds": ["shirt", "trousers", "rainshoes"]},
+  {"id": "hot-b", "weatherBand": "hot", "itemIds": ["blouse", "trousers", "rainshoes"]},
+] };
+
+// 4. ДЕЙСТВИЯ: погода → выбор образа → замена вещи.
+// Короткие обозначения: id — название в коде; category — категория;
+// weatherBands — подходящие диапазоны; rainSuitable — демо-метка дождя.
+const byId = Object.fromEntries(wardrobe.items.map(item => [item.id, item]));
+const el = id => document.getElementById(id); // Найти элемент экрана по id.
+const state = { temperature: 12, rain: false, band: 'cool', selected: null, slot: 0, all: false, category: 'all' };
+const names = { cold: ['Тёплый минимализм', 'Уютный ритм'], cool: ['Спокойная классика', 'Городской ритм'], mild: ['Лёгкое настроение', 'Мягкие линии'], hot: ['Легко и просто', 'Летний ритм'] };
+
+// Вещь подходит, если совпадает температура и учтён дождь.
+function suitable(item) {
+  const needsRainProtection = state.rain && ['shoes', 'outerwear'].includes(item.category);
+  return item.weatherBands.includes(state.band) && (!needsRainProtection || item.rainSuitable);
+}
+
+// Один шаблон фотографии используется на всех экранах.
+function photo(item) {
+  return `<div class="photo-wrap" data-category="${item.category}">
+    <img src="${item.image}" alt="${item.name}" loading="lazy" referrerpolicy="no-referrer">
+    <span class="image-fallback">${item.name}<br>Фото недоступно</span>
+  </div>`;
+}
+
+// Отображаем только готовые сочетания под выбранную погоду.
+function renderLooks() {
+  el('weather-summary').textContent = `${state.temperature > 0 ? '+' : ''}${state.temperature}° · ${state.rain ? 'дождь' : 'без осадков'}`;
+  el('weather-icon').textContent = state.rain ? '☂' : '☀';
+  const looks = outfits.outfits.filter(look => look.weatherBand === state.band && look.itemIds.every(id => suitable(byId[id])));
+  el('looks-count').textContent = looks.length;
+  el('outfits').innerHTML = looks.map((look, index) => `
+    <article class="outfit-card">
+      <div class="collage"><span class="look-number">ОБРАЗ 0${index + 1}</span>${look.itemIds.map(id => photo(byId[id])).join('')}</div>
+      <div class="card-content"><span class="look-tag">На работу · ${look.itemIds.length} вещи</span>
+        <h3>${names[state.band][index]}</h3><p>Знакомые вещи в любимом сочетании.</p>
+        <button class="primary full" data-look="${look.id}">Посмотреть образ <span>↗</span></button>
+      </div>
+    </article>`).join('') || '<p class="empty">Для этой погоды в демо пока нет сочетаний.</p>';
+}
+
+// Смена экрана: ненужные разделы просто скрываются.
+function showScreen(screen) {
+  for (const id of ['today-screen', 'wardrobe-screen', 'details']) el(id).hidden = id !== screen;
+  for (const page of ['today', 'wardrobe']) {
+    const active = screen === page + '-screen' || (page === 'today' && screen === 'details');
+    el('nav-' + page).classList.toggle('active', active);
+    if (active) el('nav-' + page).setAttribute('aria-current', 'page');
+    else el('nav-' + page).removeAttribute('aria-current');
+  }
+  window.scrollTo(0, 0);
+}
+
+// Гардероб: фильтруем вещи по категории и показываем фотографии.
+function renderWardrobe() {
+  const items = wardrobe.items.filter(item => state.category === 'all' || item.category === state.category || (state.category === 'outerwear' && item.category === 'layer'));
+  el('wardrobe-items').innerHTML = items.map(item => `
+    <article class="item">${photo(item)}<h3>${item.name}</h3><p>${item.sourceBrand} · пример вещи</p></article>`).join('');
+}
+
+// Выбранный образ хранится отдельно: замена не меняет исходные шаблоны.
+function renderDetails() {
+  const look = state.selected;
+  el('details-title').textContent = names[look.weatherBand][look.id.endsWith('-a') ? 0 : 1];
+  el('detail-collage').innerHTML = look.itemIds.map(id => photo(byId[id])).join('');
+  el('outfit-warning').hidden = look.itemIds.every(id => suitable(byId[id]));
+  el('outfit-warning').textContent = 'Есть вещь не под выбранную погоду. Можно оставить её или заменить.';
+  el('items').innerHTML = look.itemIds.map((id, index) => `
+    <article class="item">${photo(byId[id])}<h3>${byId[id].name}</h3><p>${byId[id].sourceBrand} · демо</p>
+      <button class="secondary" data-slot="${index}" aria-label="Заменить: ${byId[id].name}">Заменить ↗</button>
+    </article>`).join('');
+}
+
+// Замена: сначала подходящие вещи, по запросу — вся категория.
+function renderReplacements() {
+  const current = byId[state.selected.itemIds[state.slot]];
+  const candidates = wardrobe.items.filter(item => item.category === current.category && item.id !== current.id && (state.all || suitable(item)));
+  el('replacement-title').textContent = 'Немного по-другому';
+  el('replacement-description').textContent = 'Меняем: ' + current.name.toLowerCase();
+  el('toggle-all').textContent = state.all ? 'Только подходящие по погоде ↗' : 'Показать все в категории ↗';
+  el('toggle-all').setAttribute('aria-pressed', String(state.all));
+  el('replacement-items').innerHTML = candidates.map(item => `
+    <article class="item">${photo(item)}<h3>${item.name}</h3>
+      <p>${suitable(item) ? 'Подходит по погоде' : 'Не подходит по погоде'}</p>
+      <button class="primary" data-replace="${item.id}" aria-label="Выбрать: ${item.name}">Выбрать</button>
+    </article>`).join('') || '<p class="empty">Подходящей замены в демо нет. Посмотри все вещи категории.</p>';
+}
+
+// Кнопки навигации и открытие панелей.
+el('nav-today').onclick = () => showScreen('today-screen');
+el('close-details').onclick = () => showScreen('today-screen');
+el('nav-wardrobe').onclick = () => { renderWardrobe(); showScreen('wardrobe-screen'); };
+el('open-weather').onclick = () => el('weather-dialog').showModal();
+el('open-about').onclick = el('nav-about').onclick = () => el('about-dialog').showModal();
+el('cancel-replacement').onclick = () => el('replacement').close();
+document.querySelector('.wordmark').onclick = event => { event.preventDefault(); showScreen('today-screen'); };
+document.querySelectorAll('[data-close]').forEach(button => {
+  button.onclick = () => el(button.dataset.close).close();
+});
+
+// При смене погоды определяем диапазон и обновляем список образов.
+el('weather-form').onsubmit = event => {
+  event.preventDefault();
+  const temperature = el('temperature').valueAsNumber;
+  if (!Number.isFinite(temperature) || !el('weather-form').reportValidity()) return;
+  state.temperature = temperature;
+  state.rain = el('precipitation').value === 'rain';
+  state.band = rules.bands.find(b => (b.minInclusive === null || temperature >= b.minInclusive) && (b.maxExclusive === null || temperature < b.maxExclusive)).id;
+  renderLooks();
+  el('weather-dialog').close();
+};
+
+// Нажатие карточки открывает отдельный экран состава образа.
+el('outfits').onclick = event => {
+  const button = event.target.closest('[data-look]');
+  if (!button) return;
+  const look = outfits.outfits.find(look => look.id === button.dataset.look);
+  state.selected = { ...look, itemIds: [...look.itemIds] };
+  renderDetails();
+  showScreen('details');
+  el('details-title').focus({ preventScroll: true });
+};
+
+// Нажатие «Заменить» открывает варианты; «Выбрать» применяет замену.
+el('items').onclick = event => {
+  const button = event.target.closest('[data-slot]');
+  if (!button) return;
+  state.slot = Number(button.dataset.slot);
+  state.all = false;
+  renderReplacements();
+  el('replacement').showModal();
+};
+el('toggle-all').onclick = () => { state.all = !state.all; renderReplacements(); };
+el('replacement-items').onclick = event => {
+  const button = event.target.closest('[data-replace]');
+  if (!button) return;
+  state.selected.itemIds[state.slot] = button.dataset.replace;
+  el('replacement').close();
+  renderDetails();
+  el('items').querySelector(`[data-slot="${state.slot}"]`).focus({ preventScroll: true });
+};
+
+// Кнопки категорий переключают фильтр гардероба.
+el('category-tabs').onclick = event => {
+  const button = event.target.closest('[data-category]');
+  if (!button) return;
+  state.category = button.dataset.category;
+  el('category-tabs').querySelectorAll('button').forEach(tab => {
+    tab.classList.toggle('active', tab === button);
+    tab.setAttribute('aria-pressed', String(tab === button));
+  });
+  renderWardrobe();
+};
+
+// Если внешнее фото недоступно, вместо пустого места показываем название.
+document.addEventListener('error', event => {
+  if (event.target.tagName === 'IMG') event.target.closest('.photo-wrap')?.classList.add('failed');
+}, true);
+
+// Первый запуск: ссылки на источники и два образа для начальной погоды.
+el('photo-credits').innerHTML = wardrobe.items.map(item => `<a href="${item.sourceUrl}" target="_blank" rel="noopener noreferrer">${item.name} · ${item.sourceBrand} ↗</a>`).join('');
+renderLooks();
+
+  </script>
+</body>
+</html>
