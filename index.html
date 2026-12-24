@@ -1,0 +1,1064 @@
+<!doctype html>
+<!--
+МИНИАПП «НОСИ» — ВЕСЬ ПРОЕКТ В ОДНОМ ФАЙЛЕ
+Откройте этот файл в браузере. Установка и сборка не нужны.
+Читайте по порядку: 1) оформление; 2) экраны; 3) данные; 4) действия.
+HTML описывает экран, CSS — его внешний вид, JavaScript — работу кнопок.
+Демо-фото без фона лежат рядом в assets/cutouts; вдохновение и импорт требуют интернета.
+Вещи и сохранённые образы остаются в IndexedDB этого браузера.
+-->
+
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6f2fa">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>НОСИ · твой образ на сегодня</title>
+  <!-- 1. ОФОРМЛЕНИЕ: цвета, размеры и расположение элементов на телефоне. -->
+  <style>
+:root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:#29242f;background:#eae5ef;font-synthesis:none;line-height:1.45;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 15% 15%,#f9e3de,transparent 50%),radial-gradient(ellipse at 90% 80%,#d9d3ef,transparent 55%),#eeebf2;min-height:100dvh}
+button,input,select{font:inherit}
+button,a{-webkit-touch-callout:none}
+button{cursor:pointer;border:0;color:inherit;touch-action:manipulation}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #78689a;outline-offset:3px}
+button:active{transform:scale(.98)}
+.app-shell{position:relative;max-width:440px;margin:0 auto;min-height:100dvh;background:#fdfcfe;overflow:clip;box-shadow:0 12px 80px #49375812;padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+.topbar{height:80px;padding:calc(14px + env(safe-area-inset-top)) 24px 12px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.wordmark{font-size:23px;font-weight:650;letter-spacing:-1.1px;color:inherit;text-decoration:none;display:flex;align-items:center;gap:5px}
+.wordmark span{font-size:24px;color:#8773a2}
+.demo-chip{font-size:11px;background:#f2eff5;border:1px solid #e8e2ed;border-radius:20px;min-height:34px;padding:7px 11px}
+.demo-chip span{margin-left:4px}
+main{padding:0 20px}
+.hero{position:relative;isolation:isolate;border-radius:30px;overflow:hidden;padding:22px;min-height:326px;background:radial-gradient(ellipse at 5% 0%,#ffe8cc 0,transparent 60%),radial-gradient(ellipse at 98% 75%,#c6b8eb 0,transparent 70%),radial-gradient(ellipse at 5% 100%,#eac6d5,transparent 70%),#f1dfe8}
+.hero-top{display:flex;flex-direction:column;align-items:flex-start;gap:13px}
+.tiny-label{font-size:9px;font-weight:650;letter-spacing:1.5px;margin:0;color:#706472}
+.hero-top>.tiny-label{font-size:8px;color:#675660}
+.weather-chip{display:flex;align-items:center;gap:7px;background:#ffffffa8;border:1px solid #ffffffab;min-height:36px;border-radius:20px;padding:7px 11px;font-size:12px;font-weight:500;backdrop-filter:blur(16px)}
+#weather-icon{font-size:16px;line-height:1}
+.chevron{margin-left:3px;font-size:15px}
+.hero h1{font-size:34px;font-weight:450;line-height:1.1;letter-spacing:-1.7px;margin:24px 0 12px}
+.hero h1 em{font-style:normal;color:#5a4567}
+.hero p{font-size:12px;color:#665465;line-height:1.5;margin:0}
+.looks-section{margin-top:29px}
+.section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:9px}
+.section-heading .tiny-label{margin-bottom:5px;font-size:8px}
+h2{font-size:21px;line-height:1.2;font-weight:550;letter-spacing:-.7px;margin:0}
+h3{font-size:16px;font-weight:550}
+.count{width:29px;height:29px;border:1px solid #e5dfeb;border-radius:50%;display:grid;place-items:center;font-size:11px;color:#746a7a}
+.section-note{font-size:11px;color:#817785;margin:0 0 16px}
+.outfit-grid{display:grid;gap:18px}
+.outfit-card{background:#fff;border:1px solid #ede8f0;border-radius:25px;padding:10px;overflow:hidden}
+.collage{position:relative;background:#f7f6f7;border-radius:18px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:150px 140px;padding:14px;gap:7px;overflow:hidden}
+.photo-wrap{display:grid;place-items:center;min-width:0;min-height:0;position:relative;overflow:hidden;background:#f7f6f7;border-radius:10px}
+.photo-wrap img{display:block;width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}
+.collage .photo-wrap[data-category="bottom"]{grid-column:2;grid-row:1 / 3}
+.collage .photo-wrap[data-category="top"]{grid-column:1;grid-row:1}
+.collage .photo-wrap[data-category="outerwear"],.collage .photo-wrap[data-category="layer"]{position:absolute;width:37%;height:45%;bottom:8px;left:8px;z-index:1}
+.collage .photo-wrap[data-category="shoes"]{grid-column:1;grid-row:2;align-self:end;height:75px;z-index:2;background:transparent}
+.collage:has(.photo-wrap[data-category="outerwear"]) .photo-wrap[data-category="top"],.collage:has(.photo-wrap[data-category="layer"]) .photo-wrap[data-category="top"]{height:135px}
+.collage:has(.photo-wrap[data-category="outerwear"]) .photo-wrap[data-category="shoes"],.collage:has(.photo-wrap[data-category="layer"]) .photo-wrap[data-category="shoes"]{grid-column:2;grid-row:2;position:absolute;right:5px;bottom:2px;width:40%;height:73px}
+.collage:has(.photo-wrap[data-category="outerwear"]) .photo-wrap[data-category="bottom"],.collage:has(.photo-wrap[data-category="layer"]) .photo-wrap[data-category="bottom"]{height:235px;align-self:start}
+.look-number{position:absolute;left:14px;top:12px;z-index:3;font-size:9px;color:#726777;border:1px solid #e7e0e9;background:#ffffffc9;border-radius:15px;padding:4px 8px;backdrop-filter:blur(8px)}
+.card-content{padding:15px 7px 7px}
+.look-tag{font-size:9px;color:#7a6a7f;letter-spacing:1px;text-transform:uppercase}
+.outfit-card h3{margin:5px 0 4px;font-size:21px;letter-spacing:-.5px}
+.outfit-card p{font-size:11px;color:#817585;margin:0 0 15px}
+.primary{background:#302935;color:#fff;border-radius:40px;padding:14px 19px;font-size:13px;font-weight:500;min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.primary:hover{background:#4b3b58}
+.full{width:100%}
+.primary span{font-size:20px;line-height:1}
+.bottom-nav{position:fixed;z-index:10;bottom:calc(14px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:calc(100% - 40px);max-width:400px;display:flex;align-items:center;gap:4px;padding:7px;border-radius:35px;background:#ffffffeb;border:1px solid #ede7f2;box-shadow:0 8px 30px #4c355721;backdrop-filter:blur(24px)}
+.bottom-nav button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;font-size:10px;background:transparent;border-radius:30px;min-height:48px;color:#817685;padding:8px}
+.bottom-nav button.active{background:#302935;color:#fff}
+.bottom-nav svg{width:19px;height:19px;flex-shrink:0}
+.nav-icon{font-size:23px;line-height:1}
+.page-heading{padding:18px 2px 20px}
+.page-heading h1,#details-title{font-size:31px;font-weight:450;letter-spacing:-1.4px;line-height:1.15;margin:12px 0}
+.page-heading p:not(.tiny-label),.detail-subtitle{font-size:12px;color:#817585}
+.category-tabs{display:flex;gap:7px;overflow-x:auto;margin-bottom:18px;padding:3px 0 6px;scrollbar-width:none}
+.category-tabs button{font-size:12px;white-space:nowrap;min-height:39px;background:#f2eef6;border-radius:25px;padding:9px 16px}
+.category-tabs button.active{background:#302935;color:white}
+.item-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.item{min-width:0;background:#fff;border:1px solid #eee8f1;border-radius:19px;padding:9px;display:flex;flex-direction:column}
+.item .photo-wrap{height:160px}
+.item h3{font-size:12px;line-height:1.4;font-weight:550;margin:10px 3px 5px;min-height:34px;letter-spacing:-.1px}
+.item p{font-size:10px;line-height:1.4;color:#827786;margin:0 3px 9px}
+.item button{margin-top:auto;min-height:39px;border-radius:25px;font-size:11px;justify-content:center;padding:9px}
+.secondary{border:1px solid #e6deeb;background:#f5f1f8;color:#5d4b68;padding:10px 14px;min-height:44px;border-radius:25px}
+.detail-toolbar{display:flex;align-items:center;justify-content:space-between;margin:9px 0 22px}
+.round-button{display:grid;place-items:center;border:1px solid #e9e1ee;background:#fff9;border-radius:50%;width:44px;height:44px;min-width:44px;font-size:22px}
+.detail-toolbar .tiny-label{font-size:9px}
+.demo-dot{font-size:10px;color:#7d6a86}
+#details-title{margin-bottom:8px}
+.detail-subtitle{margin-bottom:22px}
+.detail-collage{margin-bottom:26px;grid-template-rows:170px 170px}
+.detail-collage .photo-wrap[data-category="bottom"]{height:280px!important}
+.detail-collage .photo-wrap[data-category="top"]{height:155px!important}
+.small-note{font-size:10px;color:#837688;line-height:1.6}
+#details .section-heading{margin-bottom:16px}
+#details h2{font-size:18px}
+.warning{background:#fff1dc;color:#755225;padding:12px;border-radius:14px;font-size:12px;margin:0 0 20px}
+.text-button{background:transparent;color:#655174;text-align:left;font-size:12px;padding:5px 0 15px;min-height:44px}
+.empty{font-size:13px;color:#75677e;padding:22px;background:#f2edf6;border-radius:18px;grid-column:1 / -1}
+.image-fallback{font-size:11px;color:#7c6d83;padding:20px;text-align:center}
+.photo-wrap.failed img{display:none}
+.photo-wrap .image-fallback{display:none}
+.photo-wrap.failed .image-fallback{display:block}
+dialog{border:1px solid #eee8f2;background:#fdfcfe;color:#302935;border-radius:30px 30px 0 0;padding:12px 22px calc(28px + env(safe-area-inset-bottom));position:fixed;inset:auto 0 0;margin:0 auto;width:100%;max-width:440px;max-height:87dvh;overflow-y:auto;overscroll-behavior:contain;box-shadow:0 -10px 80px #47364f20}
+dialog::backdrop{background:#241c333d;backdrop-filter:blur(5px)}
+.sheet-handle{width:36px;height:4px;border-radius:10px;background:#d7cddd;margin:0 auto 20px}
+dialog h2{font-size:22px}
+dialog>p{font-size:12px;color:#7c6e84;line-height:1.6}
+#weather-form{display:grid;gap:18px;margin-top:24px}
+label{font-size:12px;font-weight:500;display:grid;gap:8px}
+input,select{width:100%;border:1px solid #dcd2e4;background:#f7f4fa;color:#35283f;padding:14px;border-radius:15px;min-height:50px;font-size:16px}
+#weather-form .primary{margin-top:9px}
+.photo-credits{display:grid;gap:9px;margin-top:15px}
+.photo-credits a{color:#645073;font-size:12px;text-underline-offset:3px;min-height:28px}
+body:has(dialog[open]){overflow:hidden}
+[hidden]{display:none!important}
+@media(min-width:500px){.app-shell{margin:24px auto;min-height:calc(100dvh - 48px);border:1px solid #fff;border-radius:38px}
+.bottom-nav{bottom:24px}
+dialog{border-radius:30px;bottom:24px}
+}
+@media(max-width:350px){main{padding:0 14px}
+.topbar{padding-left:18px;padding-right:18px}
+.hero{padding:18px}
+.hero h1{font-size:30px}
+.item .photo-wrap{height:135px}
+.bottom-nav{width:calc(100% - 28px)}
+.small-note{max-width:100px}
+}
+
+  
+/* Добавление вещей, сохранение и библиотека. */
+.status-tabs{display:flex;gap:8px;margin:12px 0;overflow:auto}.status-tabs button{white-space:nowrap;min-height:42px;padding:10px 14px;border-radius:22px;background:#f0eaf5;font-size:12px}.status-tabs .active{background:#302935;color:#fff}
+.action-row{display:flex;gap:8px;align-items:center;margin:15px 0}.action-row>button{flex:1}.status-tag{font-size:10px;display:inline-block;border-radius:12px;background:#f3eef7;color:#665075;padding:4px 7px;margin:8px 0}.shop-link{font-size:11px;color:#604476;text-underline-offset:3px;margin:5px 0 12px}.wish-tag{background:#fff0d9;color:#79541d}.form-grid{display:grid;gap:15px}.form-grid label{font-size:13px}.form-grid input,.form-grid select{min-width:0}.form-grid input[type=checkbox]{width:20px;min-height:20px}.check-label{display:flex;align-items:center;gap:9px}.file-actions{display:flex;gap:8px}.file-actions label{flex:1;text-align:center;padding:12px;border:1px dashed #bdaaca;border-radius:14px;cursor:pointer;background:#f7f2fa}.file-actions input{position:absolute;width:1px;height:1px;opacity:0;min-height:0;padding:0}.file-actions label:focus-within{outline:3px solid #78689a}.upload-preview{height:160px;width:100%;object-fit:contain;background:#f6f3f8;border-radius:15px}.form-message{padding:10px;border-radius:12px;background:#fff0d9;color:#79541d;font-size:12px}.app-notice{margin:12px 20px;font-size:12px;border-radius:12px;padding:12px;background:#fff0d9;color:#79541d}.item .secondary{margin-top:7px}.folder-title{font-size:17px;margin:22px 0 10px}.build-placeholder{height:120px;display:grid;place-items:center;background:#f6f2fa;border:1px dashed #cbbcd5;border-radius:12px;font-size:13px;color:#6b527a}.save-note{font-size:12px;color:#715b7c;margin:12px 0}.bottom-nav button{font-size:9px;gap:4px;padding:6px}.nav-symbol{font-size:19px}.item .photo-wrap{height:150px}.outfit-card .secondary{margin-top:8px}.item .primary{margin-top:auto}.section-heading .primary{font-size:12px;padding:10px 14px}.form-help{font-size:11px;color:#776980;line-height:1.6}.building-actions{display:flex;gap:8px;margin:12px 0}.building-actions button{flex:1}.slot-card{min-height:80px}
+
+.week{margin:24px 0}.week-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.week-heading h2{font-size:17px}.week-heading button{width:38px;height:38px;border-radius:50%;background:#f1ebf5;font-size:20px}.week-days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.week-days button{min-width:0;min-height:68px;border-radius:18px;background:#f3eef7;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:7px 0;font-size:11px}.week-days .active{background:#302935;color:white}.week-days strong{font-size:17px;font-weight:550}.week-days small{font-size:8px;min-height:10px}.planned-title{font-size:16px;margin:18px 0 12px}.weather-source{font-size:10px;color:#6b526d;margin:10px 4px}.city-results{display:grid;gap:6px;margin:10px 0}.city-results button{text-align:left;min-height:44px;padding:10px;border-radius:12px;background:#f1ebf6;font-size:12px}.city-search{display:flex;gap:7px;margin:9px 0}.city-search input{min-width:0}.weather-section{margin:20px 0;padding-top:16px;border-top:1px solid #e6deec}.weather-section h3{margin:0 0 12px}.calendar-note{font-size:11px;color:#7a6882;margin:14px 0}
+
+/* НОСИ: текстовый логотип и композиция с быстрыми точками замены. */
+.wordmark{font-family:"Courier New",Courier,monospace;font-size:30px;font-weight:900;letter-spacing:-2px}.wordmark .logo-dot{color:#8f76a1;font-family:inherit;font-size:32px}.outfit-stage{position:relative;height:460px;margin:18px 0 24px;border-radius:26px;background:radial-gradient(ellipse at 10% 10%,#f4e3e7,transparent 65%),#f4f1f6;overflow:hidden}.outfit-piece{position:absolute;background:transparent;border:0;padding:0;min-height:44px;min-width:44px;border-radius:15px;overflow:visible}.outfit-piece .photo-wrap{height:100%;width:100%;background:transparent;overflow:hidden}.outfit-piece img{object-fit:contain;mix-blend-mode:multiply}.piece-top{left:31%;top:5%;width:39%;height:37%;z-index:3}.piece-bottom{left:32%;top:37%;width:37%;height:49%;z-index:2}.piece-dress{left:26%;top:7%;width:49%;height:76%;z-index:3}.piece-outerwear{left:0;top:15%;width:37%;height:67%;z-index:1}.piece-layer{right:0;top:15%;width:31%;height:41%;z-index:1}.piece-shoes{left:32%;top:83%;width:41%;height:16%;z-index:5}.piece-bag{right:0;top:59%;width:29%;height:23%;z-index:4}.piece-dot{position:absolute;right:4px;top:43%;width:27px;height:27px;border:6px solid #fff;background:#786184;border-radius:50%;box-shadow:0 2px 10px #4e365443;pointer-events:none}.composition-hint{font-size:11px;color:#7a6583;margin:10px 0}.inspiration-search{margin:18px 0}.inspiration-card{background:white;border:1px solid #e8dfed;border-radius:24px;padding:12px;margin:16px 0}.inspiration-card>img{width:100%;max-height:480px;object-fit:cover;border-radius:17px;background:#f2ecf6}.inspiration-card h2{font-size:21px;margin:15px 3px 8px}.inspiration-card p{font-size:12px;color:#76617f;line-height:1.6;margin:8px 3px}.inspiration-card a{font-size:12px;display:inline-block;margin:7px 4px;color:#604476;text-underline-offset:3px}.inspiration-tag{font-size:10px;color:#80638e;background:#f2ebf6;padding:6px 10px;border-radius:20px;display:inline-block;margin:10px 3px 0}
+/* Вещи без прямоугольных подложек и рамок, с собственным alpha-каналом. */
+.demo-chip,.weather-chip,.category-tabs button,.status-tabs button,.item button,.week-heading button{min-height:44px}
+.week-heading button{min-width:44px}
+.topbar{height:auto;min-height:80px}
+.shop-link{display:inline-flex;align-items:center;min-height:44px}
+.photo-wrap,.outfit-piece .photo-wrap{display:block;background:transparent;border:0;border-radius:0;box-shadow:none}
+.photo-wrap img,.outfit-piece img{mix-blend-mode:normal}
+.outfit-piece{border:0;border-radius:0;box-shadow:none}
+.item{background:transparent;border:0;border-radius:0}
+.upload-preview{background:transparent;border-radius:0}
+/* Состояния действий видны до нажатия; выбранный тип образа выделен. */
+button:disabled{opacity:.48;cursor:not-allowed;transform:none}
+button[aria-busy="true"]{cursor:progress}
+.building-actions button[aria-pressed="true"]{background:#302935;color:#fff;border-color:#302935}
+.upload-preview{height:210px}
+/* Локальный профиль. Регистрация по SMS подключается отдельно. */
+.profile-card{padding:22px;border:1px solid #e8dfed;border-radius:26px;background:#fff;margin:2px 0 26px}
+.profile-heading{display:flex;align-items:center;gap:16px;margin-bottom:24px;min-width:0}
+.profile-heading h2{font-size:22px;overflow-wrap:anywhere;line-height:1.2}
+.profile-heading p{font-size:12px;color:#7a6b80;margin:7px 0 0}
+.profile-avatar{width:80px;height:80px;flex-shrink:0;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:linear-gradient(140deg,#f8e1de,#e5ddf6);color:#82708c}
+.profile-avatar img{width:100%;height:100%;object-fit:cover}
+.profile-avatar svg{width:45px;height:45px}
+.profile-photo-label{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:44px;font-size:12px;cursor:pointer}
+.profile-photo-label input{position:absolute;width:1px;height:1px;opacity:0;padding:0;min-height:0}
+.profile-photo-label:focus-within{outline:3px solid #78689a;outline-offset:3px}
+.profile-photo-control>.form-help{margin-bottom:0}
+.account-phone{padding:0 3px 22px;border-bottom:1px solid #e8dfed;margin-bottom:25px}
+.account-phone h2{font-size:19px}
+.account-phone p,.account-testing>p:not(.tiny-label){font-size:13px;line-height:1.65;color:#76647e}
+.account-testing{padding:22px;border-radius:25px;background:linear-gradient(130deg,#f8eee9,#eee8f8);margin-bottom:18px}
+.account-testing h2{font-size:21px;margin:12px 0}
+.account-testing .subscription-note{font-size:11px!important;color:#786980!important;margin:18px 0 0}
+#account-about{font-size:12px;min-height:44px}
+#account-screen .page-heading{padding-bottom:12px}
+@media(max-width:350px){.bottom-nav button{min-width:0;flex-direction:column;gap:2px;padding:5px 2px;font-size:9px}.bottom-nav .nav-icon{font-size:19px}.bottom-nav .nav-symbol{font-size:19px}}
+/* Чистое меню с иконками и компактная сетка вдохновения. */
+.bottom-nav{justify-content:space-between;gap:0;padding:7px 12px}
+.bottom-nav button{flex:0 0 48px;width:48px;height:48px;min-width:48px;min-height:48px;display:grid;place-items:center;gap:0;padding:0;border-radius:50%}
+.bottom-nav svg{width:24px;height:24px}
+#inspiration-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px;margin:18px 0}
+.inspiration-card{min-width:0;margin:0;padding:0;border:0;border-radius:0;background:transparent;overflow:hidden}
+.inspiration-card>img{display:block;width:100%;height:auto;aspect-ratio:2/3;max-height:none;object-fit:cover;border-radius:18px;background:#f2ecf6}
+.inspiration-card-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:2px;padding-top:5px}
+.inspiration-card-heading h2{min-width:0;font-size:14px;line-height:1.35;letter-spacing:-.25px;font-weight:550;margin:9px 0 0;overflow-wrap:anywhere}
+.inspiration-more{flex:0 0 44px;min-height:44px;width:44px;display:grid;place-items:center;background:transparent;border-radius:50%;padding:8px;color:#66546e}
+.inspiration-more svg{width:22px;height:22px}
+.inspiration-more:hover{background:#f1ebf6}
+#inspiration-details-content p{font-size:13px;line-height:1.65;color:#76617f}
+#inspiration-details-content h3{margin:22px 0 8px}
+#inspiration-details-content a{display:flex;align-items:center;min-height:44px;font-size:13px;line-height:1.5;color:#604476;text-underline-offset:3px;padding:8px 0}
+</style>
+
+</head>
+<body>
+  <!-- 2. ЭКРАНЫ: главная, гардероб, образ и всплывающие панели. -->
+  <div class="app-shell">
+    <header class="topbar"><a class="wordmark" href="#today" aria-label="НОСИ — на главную">НОСИ<span class="logo-dot">.</span></a><button type="button" class="demo-chip" id="open-inspiration">Вдохновение <span>↗</span></button></header>
+    <p id="app-notice" class="app-notice" role="status" hidden></p><main>
+      <div id="today-screen">
+        <section class="hero"><div class="hero-top"><span class="tiny-label">ОДЕВАЙСЯ В СВОЁМ РИТМЕ</span><button class="weather-chip" id="open-weather" type="button" aria-label="Изменить погоду"><span id="weather-icon">☀</span><span id="weather-summary">+12° · без осадков</span><span class="chevron">⌄</span></button></div><h1>Знаешь, что надеть.<br><em>Даже когда спешишь.</em></h1><p>Выбирай готовые образы под погоду, меняй детали и сохраняй любимые сочетания.</p></section>
+        <p id="weather-source" class="weather-source"></p><section class="week" aria-label="План образов"><div class="week-heading"><button id="previous-week" aria-label="Предыдущая неделя">‹</button><h2 id="week-label"></h2><button id="next-week" aria-label="Следующая неделя">›</button></div><div class="week-days" id="week-days"></div><h3 id="planned-title" class="planned-title"></h3><div id="planned-looks" class="outfit-grid"></div></section><div class="action-row"><button class="primary full" id="new-look">Собрать свой образ <span>＋</span></button></div><section class="looks-section" aria-labelledby="looks-title"><div class="section-heading"><div><p class="tiny-label">ПАРА МИНУТ ДЛЯ СЕБЯ</p><h2 id="looks-title">Сегодня на работу</h2></div><span class="count" id="looks-count"></span></div><p class="section-note">Готовые сочетания под выбранную погоду</p><div id="outfits" class="outfit-grid"></div></section>
+      </div>
+      <section id="wardrobe-screen" hidden aria-labelledby="wardrobe-title"><div class="page-heading"><p class="tiny-label">ТВОЯ МАЛЕНЬКАЯ КАПСУЛА</p><h1 id="wardrobe-title">Вещи, которые<br>легко сочетать.</h1><p>Свои вещи и то, что хочется купить</p><button class="primary full" id="add-item">Добавить вещь <span>＋</span></button></div><div class="status-tabs" id="ownership-tabs" role="group" aria-label="Раздел гардероба"><button data-owner="owned" class="active">Мой гардероб</button><button data-owner="wish">Что купить</button><button data-owner="all">Все вещи</button></div><div class="category-tabs" id="category-tabs" role="group" aria-label="Категории вещей"><button class="active" data-category="all" type="button">Все</button><button data-category="top" type="button">Верх</button><button data-category="bottom" type="button">Низ</button><button data-category="outerwear" type="button">Слой</button><button data-category="shoes" type="button">Обувь</button><button data-category="dress" type="button">Платья</button><button data-category="bag" type="button">Сумки</button></div><p id="wardrobe-empty" class="empty" hidden>Здесь пока нет вещей. Добавь первую.</p><div id="wardrobe-items" class="item-grid wardrobe-grid"></div></section>
+      <section id="details" hidden aria-labelledby="details-title"><div class="detail-toolbar"><button id="close-details" type="button" class="round-button" aria-label="Назад к образам">←</button><span class="tiny-label">ОБРАЗ ДЛЯ РАБОТЫ</span><span class="demo-dot" id="look-origin">Демо</span></div><h1 id="details-title" tabindex="-1">Твой образ</h1><p class="detail-subtitle">Всё сочетается. Осталось только одеться.</p><div class="building-actions"><button class="secondary" id="separates-template">Верх и низ</button><button class="secondary" id="dress-template">С платьем</button></div><p class="composition-hint">Нажми на точку рядом с вещью, чтобы заменить её.</p><div id="detail-collage" class="outfit-stage"></div><p id="outfit-warning" class="warning" role="status" hidden></p><p id="purchase-summary" class="save-note" role="status"></p><button class="primary full" id="save-look">Сохранить образ <span>＋</span></button><div class="section-heading" style="margin-top:22px"><h2>Вещи в образе</h2><span class="small-note">Нажми для замены</span></div><div id="items" class="item-grid"></div></section>
+    <section id="library-screen" hidden aria-labelledby="library-title"><div class="page-heading"><p class="tiny-label">ЛЮБИМЫЕ СОЧЕТАНИЯ</p><h1 id="library-title">Библиотека образов</h1><p>Образы сохраняются в этом браузере</p></div><div id="saved-looks"></div></section><section id="inspiration-screen" hidden aria-labelledby="inspiration-title"><div class="page-heading"><p class="tiny-label">ЗАМЕТИТЬ И ПРИМЕРИТЬ ПО-СВОЕМУ</p><h1 id="inspiration-title">Вдохновение</h1><p>Реальные образы. Подробности и ссылки — в меню с тремя точками.</p></div><label class="inspiration-search">Поиск по подборке<input id="inspiration-search" type="search" placeholder="Стиль, автор, вещь…" maxlength="80"></label><div class="status-tabs" id="inspiration-tags" role="group" aria-label="Стиль вдохновения"><button data-tag="all" class="active">Все</button><button data-tag="office">Офис</button><button data-tag="casual">Повседневное</button><button data-tag="evening">Вечер</button></div><div id="inspiration-results"></div></section>
+<section id="account-screen" hidden aria-labelledby="account-title">
+  <div class="page-heading"><p class="tiny-label">ТВОЁ ПРОСТРАНСТВО В НОСИ</p><h1 id="account-title">Аккаунт</h1></div>
+  <div class="profile-card">
+    <div class="profile-heading"><div class="profile-avatar"><img id="profile-avatar" alt="Фото профиля" hidden><svg id="profile-avatar-placeholder" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="24" cy="17" r="7"/><path d="M10 41v-4a14 14 0 0 1 28 0v4"/></svg></div><div><h2 id="profile-display-name">Твой профиль</h2><p>Настрой под себя</p></div></div>
+    <form id="profile-form" class="form-grid">
+      <div class="profile-photo-control"><label class="secondary profile-photo-label">Изменить фото<input id="profile-photo-input" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif"></label><p class="form-help">Фото останется на этом устройстве.</p></div>
+      <input id="profile-first-name" type="text" aria-label="Имя" autocomplete="given-name" placeholder="Имя" maxlength="50">
+      <input id="profile-last-name" type="text" aria-label="Фамилия" autocomplete="family-name" placeholder="Фамилия" maxlength="50">
+      <input id="profile-nickname" type="text" aria-label="Никнейм" autocomplete="nickname" placeholder="@никнейм" minlength="2" maxlength="31" required>
+      <p class="form-help">Имя, фамилия, никнейм и фото сохраняются в этом браузере. Это локальный профиль: вход по номеру и перенос между устройствами появятся позже.</p>
+      <p id="profile-message" class="form-message" role="status" hidden></p>
+      <button id="save-profile" type="submit" class="primary full">Сохранить профиль</button>
+    </form>
+  </div>
+  <section class="account-phone" aria-labelledby="account-phone-title"><h2 id="account-phone-title">Вход по номеру</h2><p>Регистрация с подтверждением по SMS появится позже. Пока можно пользоваться НОСИ без регистрации.</p></section>
+  <section class="account-testing" aria-labelledby="account-testing-title"><p class="tiny-label">МЫ ТОЛЬКО НАЧИНАЕМ</p><h2 id="account-testing-title">НОСИ в тестовом режиме</h2><p>Скоро здесь появится ИИ, который поможет создавать новые образы из вещей твоего гардероба.</p><p class="subscription-note">После полного запуска появятся платные подписки.</p></section>
+  <button type="button" id="account-about" class="text-button">О приложении и источниках фото ↗</button>
+</section></main>
+    <nav class="bottom-nav" aria-label="Главная навигация"><button id="nav-today" type="button" aria-label="Сегодня" title="Сегодня" class="active" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5 9v12h14V9M9 21v-7h6v7"/></svg></button><button id="nav-wardrobe" type="button" aria-label="Гардероб" title="Гардероб"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6a3 3 0 1 1 5 2l-2 2v2l9 6a1 1 0 0 1-.5 2h-17a1 1 0 0 1-.5-2l9-6"/></svg></button><button id="nav-library" type="button" aria-label="Образы" title="Образы"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></button><button id="nav-account" type="button" aria-label="Аккаунт" title="Аккаунт"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg></button></nav>
+  </div>
+  <dialog id="inspiration-details" aria-labelledby="inspiration-details-title"><div class="sheet-handle"></div><div class="section-heading"><h2 id="inspiration-details-title">Об образе</h2><button class="round-button" type="button" data-close="inspiration-details" aria-label="Закрыть подробности образа">×</button></div><div id="inspiration-details-content"></div></dialog>
+  <dialog id="weather-dialog" aria-labelledby="weather-title"><div class="sheet-handle"></div><div class="section-heading"><h2 id="weather-title">Какая сегодня погода?</h2><button class="round-button" data-close="weather-dialog" aria-label="Закрыть настройку погоды" type="button">×</button></div><section class="weather-section"><h3>Прогноз для выбранной даты</h3><button class="secondary full" id="use-geolocation">Определить моё местоположение</button><p class="form-help">По нажатию браузер запросит разрешение. При согласии округлённые координаты передаются Open-Meteo для получения прогноза.</p><label>Или найти город</label><div class="city-search"><input id="city-name" aria-label="Город" maxlength="80" placeholder="Например, Москва"><button class="secondary" id="find-city">Найти</button></div><div id="city-results" class="city-results"></div><button class="secondary full" id="refresh-weather" hidden>Обновить прогноз</button><p id="weather-message" class="form-message" role="status" hidden></p><p class="form-help"><a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Погодные данные Open-Meteo</a> · точность прогноза зависит от даты и местоположения.</p></section><section class="weather-section"><h3>Указать вручную</h3><form id="weather-form"><label>Температура, °C<input id="temperature" type="number" min="-60" max="60" step="1" inputmode="numeric" value="12" required></label><label>Осадки<select id="precipitation"><option value="dry">Без осадков</option><option value="rain">Дождь / снег / другие осадки</option></select></label><button class="primary full" type="submit">Подобрать образы <span>↗</span></button></form></section></dialog>
+  <dialog id="replacement" aria-labelledby="replacement-title"><div class="sheet-handle"></div><div class="section-heading"><h2 id="replacement-title">Заменить вещь</h2><button id="cancel-replacement" class="round-button" type="button" aria-label="Закрыть замену">×</button></div><p id="replacement-description">Сначала — подходящее по погоде.</p><button id="toggle-all" type="button" class="text-button" aria-pressed="false">Показать все в категории ↗</button><div id="replacement-items" class="item-grid"></div></dialog>
+  <dialog id="about-dialog" aria-labelledby="about-title"><div class="sheet-handle"></div><div class="section-heading"><h2 id="about-title">О НОСИ</h2><button class="round-button" data-close="about-dialog" type="button" aria-label="Закрыть описание">×</button></div><p>В начальной капсуле показаны демонстрационные вещи: они не принадлежат тебе. Предложения с личными вещами собираются по категориям и погодным правилам; сочетаемость можно поправить заменой. Здесь можно выбрать погоду, примерить сочетание и заменить отдельную вещь.</p><p>Вещи, фото и сохранённые образы хранятся в этом браузере. На другом устройстве они пока не появятся. Очистка данных браузера удалит локальный гардероб. Погода — Open-Meteo. Если прогноз недоступен, можно указать погоду вручную.</p><p class="small-note">Погодные метки условные: они показывают работу подбора, а не подтверждают свойства товаров. Демо-фото подготовлены из каталогов с удалением фона и загружаются вместе с миниаппом. Вдохновение и импорт товаров требуют интернета. Фон у своих фото и фото товаров удаляется автоматически на устройстве. Обработка может ошибаться на сложных кадрах: перед сохранением проверь края, при необходимости верни оригинал.</p><h3>Фотографии вещей</h3><div id="photo-credits" class="photo-credits"></div></dialog>
+  <dialog id="add-dialog" aria-labelledby="add-title">
+    <div class="sheet-handle"></div><div class="section-heading"><h2 id="add-title">Добавить вещь</h2><button class="round-button" data-close="add-dialog" aria-label="Закрыть добавление">×</button></div>
+    <div class="status-tabs" id="add-modes"><button class="active" data-mode="photo">Моё фото</button><button data-mode="link">Ссылка на товар</button></div>
+    <form id="add-form" class="form-grid">
+      <div id="link-fields" hidden><label>Ссылка на товар<input id="product-url" type="url" placeholder="https://…" maxlength="2000"></label><button class="secondary full" type="button" id="import-product">Загрузить фото по ссылке</button><p class="form-help">Lamoda, Lichi, LIMÉ, Ekonika. Для получения фото ссылка отправляется сервису Microlink. Если магазин недоступен, можно прикрепить фото вручную.</p></div>
+      <p id="add-message" class="form-message" role="status" hidden></p>
+      <div class="file-actions"><label>Из галереи<input id="item-file" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif"></label><label>Сделать фото<input id="item-camera" type="file" accept="image/*" capture="environment"></label></div>
+      <img id="upload-preview" class="upload-preview" alt="Предпросмотр добавляемой вещи" hidden>
+      <p class="form-help">Фон уберётся автоматически прямо на устройстве. Для лучшего результата снимай одну вещь целиком. Название, категорию и сезон укажи сама.</p><p id="photo-status" class="form-message" role="status" hidden></p><div id="photo-actions" class="building-actions" hidden><button type="button" class="secondary" id="retry-background">Повторить обработку</button><button type="button" class="secondary" id="original-photo">Использовать оригинал</button></div>
+      <label>Название<input id="item-name" maxlength="80" required placeholder="Например, белая рубашка"></label>
+      <label>Категория<select id="item-category" required><option value="">Выбрать</option><option value="top">Верх</option><option value="bottom">Низ</option><option value="dress">Платье</option><option value="layer">Кардиган / жакет</option><option value="outerwear">Верхняя одежда</option><option value="shoes">Обувь</option><option value="bag">Сумка</option></select></label>
+      <label>Сезон<select id="item-season" required><option value="">Выбрать</option><option value="all">Круглый год</option><option value="winter">Зима</option><option value="demi">Весна / осень</option><option value="summer">Лето</option></select></label>
+      <label>Где хранить<select id="item-owner"><option value="owned">Мой гардероб</option><option value="wish">Что купить</option></select></label>
+      <label class="check-label"><input id="item-rain" type="checkbox">Подходит для дождя</label>
+      <button id="add-submit" type="submit" class="primary full">Добавить вещь</button>
+    </form>
+  </dialog>
+  <dialog id="save-dialog" aria-labelledby="save-title"><div class="sheet-handle"></div><div class="section-heading"><h2 id="save-title">Сохранить образ</h2><button class="round-button" data-close="save-dialog" aria-label="Закрыть сохранение">×</button></div><form id="save-form" class="form-grid"><label>Название образа<input id="look-name" required maxlength="80"></label><label>Папка<input id="look-folder" maxlength="60" list="folder-list" placeholder="Например, На работу"><datalist id="folder-list"></datalist></label><label>Добавить к дате (необязательно)<input id="look-date" type="date"></label><p class="form-help">На одну дату можно сохранить несколько образов. Один образ можно назначить на разные даты.</p><p id="save-message" class="form-message" role="status" hidden></p><button id="save-submit" class="primary full" type="submit">Сохранить</button></form></dialog>
+  <script src="assets/background-removal.js"></script>
+  <script>
+// 3. ДАННЫЕ: демонстрационные вещи и ссылки на фотографии.
+// Это примеры из каталогов, а не личные вещи пользователя.
+const wardrobe = { items: [
+  {
+    "id": "shirt",
+    "name": "Белая рубашка с карманами",
+    "category": "top",
+    "weatherBands": [
+      "cold",
+      "cool",
+      "mild",
+      "hot"
+    ],
+    "rainSuitable": false,
+    "image": "assets/cutouts/shirt.png",
+    "sourceUrl": "https://lichi.com/ru/ru/product/49702",
+    "sourceBrand": "Lichi",
+    "isDemo": true,
+    "owner": "owned",
+    "originalImage": "https://static.lichishop.ru/product/49702/af485c0fe7d77481490bf6697d054d50.jpg",
+    "backgroundRemoved": true
+  },
+  {
+    "id": "blouse",
+    "name": "Свободная рубашка в полоску",
+    "category": "top",
+    "weatherBands": [
+      "cold",
+      "cool",
+      "mild",
+      "hot"
+    ],
+    "rainSuitable": false,
+    "image": "assets/cutouts/blouse.png",
+    "sourceUrl": "https://lichi.com/ru/ru/product/49428",
+    "sourceBrand": "Lichi",
+    "isDemo": true,
+    "owner": "owned",
+    "originalImage": "https://static.lichishop.ru/product/49428/3f3ea996bff8028e106f62ab0d7740a4.jpg",
+    "backgroundRemoved": true
+  },
+  {
+    "id": "tee",
+    "name": "Белая футболка с надписью",
+    "category": "top",
+    "weatherBands": [
+      "mild",
+      "hot"
+    ],
+    "rainSuitable": false,
+    "image": "assets/cutouts/tee.png",
+    "sourceUrl": "https://lichi.com/ru/ru/product/49367",
+    "sourceBrand": "Lichi",
+    "isDemo": true,
+    "owner": "owned",
+    "originalImage": "https://static.lichishop.ru/product/49367/12105fe0405cfeffe9786aabffe6e4dc.jpg",
+    "backgroundRemoved": true
+  },
+  {
+    "id": "trousers",
+    "name": "Чёрные брюки со стрелками",
+    "category": "bottom",
+    "weatherBands": [
+      "cold",
+      "cool",
+      "mild",
+      "hot"
+    ],
+    "rainSuitable": false,
+    "image": "assets/cutouts/trousers.png",
+    "sourceUrl": "https://www.lamoda.ru/p/mp002xw0oa37/clothes-lime-bryuki/",
+    "sourceBrand": "LIMÉ · Lamoda",
+    "isDemo": true,
+    "owner": "owned",
+    "originalImage": "https://a.lmcdn.ru/img600x866/M/P/MP002XW0OA37_18980712_3_v4_2x.jpg",
+    "backgroundRemoved": true
+  },
+  {
+    "id": "gray-pants",
+    "name": "Широкие серые брюки",
+    "category": "bottom",
+    "weatherBands": [
+      "cold",
+      "cool",
+      "mild"
+    ],
+    "rainSuitable": false,
+    "image": "assets/cutouts/gray-pants.png",
+    "sourceUrl": "https://lichi.com/ru/ru/product/53009",
+    "sourceBrand": "Lichi",
+    "isDemo": true,
+    "owner": "owned",
+    "originalImage": "https://static.lichishop.ru/product/53009/c73e5bfe8b1df05408bcc37117732dcc.jpg",
+    "backgroundRemoved": true
+  },
+  {
+    "id": "coat",
+    "name": "Короткое пальто с поясом",
+    "category": "outerwear",
+    "weatherBands": [
+      "cold"
+    ],
+    "rainSuitable": true,
+    "image": "assets/cutouts/coat.png",
+    "sourceUrl": "https://lichi.com/ru/ru/product/51564",
+    "sourceBrand": "Lichi",
+    "isDemo": true,
+    "owner": "owned",
+    "originalImage": "https://static.lichishop.ru/product/51564/628d63fa977c47df82d3d69b50bf5ac4.jpg",
+    "backgroundRemoved": true
+  },
+  {
+    "id": "trench",
+    "name": "Бежевый тренч макси",
+    "category": "outerwear",
+    "weatherBands": [
+      "cool"
+    ],
+    "rainSuitable": true,
+    "image": "assets/cutouts/trench.png",
+    "sourceUrl": "https://lichi.com/ru/ru/product/49211",
+    "sourceBrand": "Lichi",
+    "isDemo": true,
+    "owner": "owned",
+    "originalImage": "https://static.lichishop.ru/product/49211/13a805f20be29be49c3c466134ab6968.jpg",
+    "backgroundRemoved": true
+  },
+  {
+    "id": "cardigan",
+    "name": "Серый кардиган с застёжками",
+    "category": "layer",
+    "weatherBands": [
+      "cool",
+      "mild"
+    ],
+    "rainSuitable": false,
+    "image": "assets/cutouts/cardigan.png",
+    "sourceUrl": "https://lichi.com/ru/ru/product/53011",
+    "sourceBrand": "Lichi",
+    "isDemo": true,
+    "owner": "owned",
+    "originalImage": "https://static.lichishop.ru/product/53011/7e56813a6bacbdcb1c819209d196ff6b.jpg",
+    "backgroundRemoved": true
+  },
+  {
+    "id": "boots",
+    "name": "Чёрные ботинки на шнуровке",
+    "category": "shoes",
+    "weatherBands": [
+      "cold",
+      "cool",
+      "mild"
+    ],
+    "rainSuitable": true,
+    "image": "assets/cutouts/boots.png",
+    "sourceUrl": "https://www.lamoda.ru/p/mp002xw0mrx4/shoes-ekonika-botinki/",
+    "sourceBrand": "Ekonika · Lamoda",
+    "isDemo": true,
+    "owner": "owned",
+    "originalImage": "https://a.lmcdn.ru/img600x866/M/P/MP002XW0MRX4_24289968_3_v1.jpg",
+    "backgroundRemoved": true
+  },
+  {
+    "id": "loafers",
+    "name": "Чёрные кожаные лоферы",
+    "category": "shoes",
+    "weatherBands": [
+      "cool",
+      "mild",
+      "hot"
+    ],
+    "rainSuitable": false,
+    "image": "assets/cutouts/loafers.png",
+    "sourceUrl": "https://www.lamoda.ru/p/mp002xw1jlnw/shoes-ekonika-lofery/",
+    "sourceBrand": "Ekonika · Lamoda",
+    "isDemo": true,
+    "owner": "wish",
+    "originalImage": "https://a.lmcdn.ru/img600x866/M/P/MP002XW1JLNW_28697147_1_v1_2x.jpg",
+    "backgroundRemoved": true
+  },
+  {
+    "id": "rainshoes",
+    "name": "Белые кеды",
+    "category": "shoes",
+    "weatherBands": [
+      "mild",
+      "hot"
+    ],
+    "rainSuitable": true,
+    "image": "assets/cutouts/rainshoes.png",
+    "sourceUrl": "https://www.lamoda.ru/p/mp002xw0wa6y/shoes-ekonika-kedy/",
+    "sourceBrand": "Ekonika · Lamoda",
+    "isDemo": true,
+    "owner": "owned",
+    "originalImage": "https://a.lmcdn.ru/img600x866/M/P/MP002XW0WA6Y_31556355_1_v1_2x.jpg",
+    "backgroundRemoved": true
+  },
+  {
+    "id": "bag",
+    "name": "Чёрная сумка CORTADO",
+    "category": "bag",
+    "weatherBands": [
+      "cold",
+      "cool",
+      "mild",
+      "hot"
+    ],
+    "rainSuitable": false,
+    "image": "assets/cutouts/bag.png",
+    "sourceUrl": "https://www.lamoda.ru/p/rtlaey867101/bags-mango-sumka/",
+    "sourceBrand": "Mango · Lamoda",
+    "isDemo": true,
+    "owner": "wish",
+    "originalImage": "https://a.lmcdn.ru/img600x866/R/T/RTLAEY867101_31590552_2_v1.jpg",
+    "backgroundRemoved": true
+  }
+] };
+
+// Четыре диапазона: холодно, прохладно, тепло и жарко.
+const rules = { bands: [{"id": "cold", "minInclusive": null, "maxExclusive": 5}, {"id": "cool", "minInclusive": 5, "maxExclusive": 15}, {"id": "mild", "minInclusive": 15, "maxExclusive": 23}, {"id": "hot", "minInclusive": 23, "maxExclusive": null}] };
+
+// По два заранее составленных образа для каждого диапазона.
+const outfits = { outfits: [
+  {"id": "cold-a", "weatherBand": "cold", "itemIds": ["shirt", "trousers", "coat", "boots"]},
+  {"id": "cold-b", "weatherBand": "cold", "itemIds": ["blouse", "gray-pants", "coat", "boots", "bag"]},
+  {"id": "cool-a", "weatherBand": "cool", "itemIds": ["shirt", "trousers", "trench", "boots"]},
+  {"id": "cool-b", "weatherBand": "cool", "itemIds": ["blouse", "trousers", "trench", "boots"]},
+  {"id": "mild-a", "weatherBand": "mild", "itemIds": ["shirt", "trousers", "cardigan", "rainshoes"]},
+  {"id": "mild-b", "weatherBand": "mild", "itemIds": ["blouse", "trousers", "cardigan", "rainshoes"]},
+  {"id": "hot-a", "weatherBand": "hot", "itemIds": ["shirt", "trousers", "rainshoes"]},
+  {"id": "hot-b", "weatherBand": "hot", "itemIds": ["tee", "trousers", "rainshoes", "bag"]},
+] };
+
+// 4. ДЕЙСТВИЯ. Пользовательские фото и образы хранятся в IndexedDB этого браузера.
+const el = id => document.getElementById(id);
+const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const categories = {top:'Верх',bottom:'Низ',dress:'Платье',layer:'Кардиган / жакет',outerwear:'Верхняя одежда',shoes:'Обувь',bag:'Сумка'};
+const seasons = {all:['cold','cool','mild','hot'],winter:['cold','cool'],demi:['cool','mild'],summer:['mild','hot']};
+const names = {cold:['Тёплый минимализм','Уютный ритм'],cool:['Спокойная классика','Городской ритм'],mild:['Лёгкое настроение','Мягкие линии'],hot:['Легко и просто','Летний ритм']};
+wardrobe.items.forEach(item => { item.isDemo=true; item.owner ||= 'owned'; });
+const demoItems = structuredClone(wardrobe.items);
+let byId = Object.fromEntries(wardrobe.items.map(item => [item.id,item]));
+let suggestedLooks = [];
+let profile={firstName:'',lastName:'',nickname:'',photo:''},profileDraftPhoto='',profilePhotoPending=false,profileSaving=false,profilePhotoVersion=0;
+let savedLooks = [], database = null, storageReady = false, locationChoice=null, forecast={}, manualWeather={}, weatherRequest=0;
+const state = {temperature:12,rain:false,band:'cool',selected:null,slot:null,all:false,category:'all',owner:'owned',mode:'photo',photo:'',importVersion:0,weekOffset:0,date:dateKey(new Date()),weatherAvailable:true,weatherLabel:'Указано вручную'};
+const uid = () => 'user-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9);
+function notify(message) { el('app-notice').textContent=message; el('app-notice').hidden=!message; }
+function message(id,text) { el(id).textContent=text; el(id).hidden=!text; }
+function safeUrl(value) {
+  try { const u=new URL(value); return u.protocol==='https:' && !u.username && !u.password ? u.href : ''; } catch { return ''; }
+}
+function validImage(value) { return (/^assets\/cutouts\/[a-z-]+\.png$/.test(value) ? value : '') || safeUrl(value) || (/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(value) ? value : ''); }
+function shopUrl(value) {
+  const url=safeUrl(value); if(!url) return '';
+  const u=new URL(url), host=u.hostname.replace(/^www\./,'');
+  if(!['lamoda.ru','lichi.com','limestore.com','ekonika.ru'].includes(host)) return '';
+  if(u.pathname==='/' || /^(\/women-home\/?|\/ru\/ru\/?|\/ru_ru\/?)$/.test(u.pathname)) return '';
+  for(const key of [...u.searchParams.keys()]) if(key.startsWith('utm_')) u.searchParams.delete(key);
+  u.hash=''; return u.href;
+}
+function rebuildIndex() { byId=Object.fromEntries(wardrobe.items.map(item=>[item.id,item])); }
+
+// Запись считается успешной только после завершения транзакции.
+function saveData() {
+  if(!storageReady) return Promise.reject(new Error('Хранилище недоступно. Разрешите хранение данных в браузере.'));
+  const snapshot={items:structuredClone(wardrobe.items),looks:structuredClone(savedLooks),weather:{temperature:state.temperature,rain:state.rain},manualWeather,locationChoice,profile:structuredClone(profile)};
+  return new Promise((resolve,reject)=>{
+    const tx=database.transaction('data','readwrite');
+    tx.objectStore('data').put(snapshot,'wardrobe');
+    tx.oncomplete=resolve;
+    tx.onerror=tx.onabort=()=>reject(new Error('Не удалось сохранить. Возможно, в браузере закончилось место.'));
+  });
+}
+async function loadData() {
+  try {
+    database=await new Promise((resolve,reject)=>{
+      const request=indexedDB.open('nosi-wardrobe',1);
+      request.onupgradeneeded=()=>request.result.createObjectStore('data');
+      request.onsuccess=()=>resolve(request.result); request.onerror=()=>reject(request.error);
+      request.onblocked=()=>reject(new Error('База занята другой вкладкой.'));
+    });
+    const stored=await new Promise((resolve,reject)=>{
+      const request=database.transaction('data').objectStore('data').get('wardrobe');
+      request.onsuccess=()=>resolve(request.result); request.onerror=()=>reject(request.error);
+    });
+    if(stored) {
+      if(!Array.isArray(stored.items)||!Array.isArray(stored.looks)) throw new Error('Не удалось прочитать гардероб.');
+      const validItems=stored.items.filter(item=>item&&typeof item.id==='string'&&categories[item.category]&&Array.isArray(item.weatherBands)&&validImage(item.image));
+      // Обновляем только демонстрационную капсулу, сохраняя личные вещи и выбранные статусы.
+      wardrobe.items=[...demoItems.map(item=>({...item,owner:validItems.find(old=>old.isDemo&&old.id===item.id)?.owner||item.owner})),...validItems.filter(item=>!item.isDemo)];
+      savedLooks=stored.looks.filter(look=>look&&Array.isArray(look.itemIds));
+      if(stored.profile&&typeof stored.profile.nickname==='string')profile={firstName:typeof stored.profile.firstName==='string'?stored.profile.firstName.slice(0,50):'',lastName:typeof stored.profile.lastName==='string'?stored.profile.lastName.slice(0,50):'',nickname:stored.profile.nickname.replace(/^@+/,'').slice(0,30),photo:validImage(stored.profile.photo||'')};
+      if(Number.isFinite(stored.weather?.temperature)&&stored.weather.temperature>=-60&&stored.weather.temperature<=60) {
+        state.temperature=stored.weather.temperature; state.rain=Boolean(stored.weather.rain);
+      }
+    }
+    locationChoice=stored?.locationChoice||null;manualWeather=stored?.manualWeather||{};storageReady=true; rebuildIndex(); setBand();
+  } catch { notify('Хранилище недоступно. Существующее демо можно посмотреть; добавление и сохранение пока недоступны. Проверьте настройки браузера.'); }
+  el('add-item').disabled=el('new-look').disabled=!storageReady;
+  el('temperature').value=state.temperature; el('precipitation').value=state.rain?'rain':'dry';
+  applyDateWeather();renderLooks(); renderWardrobe(); renderLibrary();renderCalendar();updateTabs();renderAccount();if(locationChoice)fetchWeather();
+}
+function setBand() { state.band=rules.bands.find(b=>(b.minInclusive===null||state.temperature>=b.minInclusive)&&(b.maxExclusive===null||state.temperature<b.maxExclusive)).id; }
+function suitable(item) { if(!state.weatherAvailable)return true; return item.weatherBands.includes(state.band)&&(!state.rain||!['shoes','outerwear'].includes(item.category)||item.rainSuitable); }
+function photo(item) {
+  return `<div class="photo-wrap" data-category="${esc(item.category)}"><img src="${esc(validImage(item.image))}" alt="${esc(item.name)}" loading="lazy" referrerpolicy="no-referrer"><span class="image-fallback">${esc(item.name)}<br>Фото недоступно</span></div>`;
+}
+function lookTitle(look) { return look.title || names[look.weatherBand]?.[look.id?.endsWith('-a')?0:1] || 'Мой образ'; }
+function purchaseText(look) {
+  const count=look.itemIds.filter(id=>byId[id]?.owner==='wish').length;
+  return count ? `Для этого образа нужно докупить ${count} ${count===1?'вещь':count<5?'вещи':'вещей'}` : 'Всё есть в твоём гардеробе';
+}
+function sourceLink(item) { const url=safeUrl(item.sourceUrl); return url?`<a class="shop-link" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Открыть в магазине ↗</a>`:''; }
+function statusTag(item) { return `<span class="status-tag ${item.owner==='wish'?'wish-tag':''}">${item.isDemo?'Демо · ':''}${item.owner==='wish'?'Пока не в гардеробе':'В гардеробе'}</span>`; }
+function lookCard(look,index,saved=false) {
+  return `<article class="outfit-card"><div class="collage"><span class="look-number">ОБРАЗ ${index+1}</span>${look.itemIds.filter(id=>byId[id]).map(id=>photo(byId[id])).join('')}</div><div class="card-content"><span class="look-tag">${saved?'Сохранённый образ':look.generated?(look.itemIds.some(id=>byId[id]?.isDemo)?'Твои вещи + демо-основа':'С твоими вещами'):'Демо · на работу'}</span><h3>${esc(lookTitle(look))}</h3><p>${esc(purchaseText(look))}</p><button class="primary full" data-look="${esc(look.id)}" data-saved="${saved}">Посмотреть образ <span>↗</span></button></div></article>`;
+}
+// Простое правило: подходящие личные вещи подставляются в готовую основу по категориям.
+// Это не распознавание фото: стиль и сочетаемость пользователь проверяет при просмотре.
+function suggestFromWardrobe(bases) {
+  const personal=wardrobe.items.filter(item=>!item.isDemo&&suitable(item));
+  if(!personal.length)return [];
+  const results=[],seen=new Set();
+  for(const base of bases) {
+    const itemIds=base.itemIds.map(id=>{
+      const slot=byId[id].category;
+      return personal.filter(item=>item.category===slot).sort((a,b)=>(a.owner==='wish')-(b.owner==='wish'))[0]?.id||id;
+    });
+    const key=[...itemIds].sort().join('|');
+    if(!itemIds.some(id=>!byId[id].isDemo)||seen.has(key))continue;
+    seen.add(key);
+    results.push({id:'suggested-'+base.id,weatherBand:base.weatherBand,itemIds,generated:true,title:results.length?'Ещё одно сочетание':'Сочетание с твоими вещами'});
+    if(results.length===2)break;
+  }
+  return results;
+}
+function renderLooks() {
+  el('weather-source').textContent=state.weatherLabel;
+  el('looks-title').textContent=state.date===dateKey(new Date())?'Сегодня на работу':'Образы на '+dayLabel(state.date);
+  document.querySelector('.section-note').textContent=state.weatherAvailable?'Готовые сочетания под выбранную погоду':'Сочетания без учёта погоды — укажите погоду для точного подбора';
+  el('weather-summary').textContent=!state.weatherAvailable?'Указать погоду':`${state.temperature>0?'+':''}${state.temperature}° · ${state.rain?'осадки':'без осадков'}`;
+  el('weather-icon').textContent=state.rain?'☂':'☀';
+  const ready=outfits.outfits.filter(look=>(!state.weatherAvailable||look.weatherBand===state.band)&&look.itemIds.every(id=>byId[id]&&suitable(byId[id])));
+  const mine=savedLooks.filter(look=>look.itemIds.length&&look.itemIds.every(id=>byId[id]&&suitable(byId[id])));
+  suggestedLooks=mine.length?[]:suggestFromWardrobe(ready);
+  const proposals=[...suggestedLooks,...ready];
+  el('looks-count').textContent=proposals.length+mine.length;
+  el('outfits').innerHTML=mine.map((look,index)=>lookCard(look,index,true)).join('')+proposals.map((look,index)=>lookCard(look,index)).join('') || '<p class="empty">Подходящих образов пока нет. Собери свой из вещей гардероба.</p>';
+}
+function showScreen(screen) {
+  for(const id of ['today-screen','wardrobe-screen','library-screen','details','inspiration-screen','account-screen']) el(id).hidden=id!==screen;
+  for(const page of ['today','wardrobe','library','account']) {
+    const active=screen===page+'-screen'||(page==='today'&&screen==='details');
+    el('nav-'+page).classList.toggle('active',active);
+    if(active) el('nav-'+page).setAttribute('aria-current','page'); else el('nav-'+page).removeAttribute('aria-current');
+  }
+  window.scrollTo(0,0);
+}
+function renderWardrobe() {
+  const items=wardrobe.items.filter(item=>(state.owner==='all'||item.owner===state.owner)&&(state.category==='all'||item.category===state.category||(state.category==='outerwear'&&item.category==='layer')));
+  el('wardrobe-empty').hidden=items.length>0;
+  el('wardrobe-items').innerHTML=items.map(item=>`<article class="item">${photo(item)}<h3>${esc(item.name)}</h3>${statusTag(item)}${sourceLink(item)}<button class="secondary" data-owner-item="${esc(item.id)}">${item.owner==='wish'?'Уже в гардеробе':'В «Что купить»'}</button></article>`).join('');
+}
+function renderLibrary() {
+  const folders=[...new Set(savedLooks.map(look=>look.folder||'Без папки'))];
+  el('folder-list').innerHTML=folders.map(folder=>`<option value="${esc(folder)}"></option>`).join('');
+  el('saved-looks').innerHTML=folders.map(folder=>`<h2 class="folder-title">${esc(folder)}</h2><div class="outfit-grid">${savedLooks.filter(look=>(look.folder||'Без папки')===folder).map((look,index)=>lookCard(look,index,true)).join('')}</div>`).join('')||'<p class="empty">Здесь будут твои образы. Открой или собери образ и нажми «Сохранить».</p>';
+}
+function currentSlots() { return state.selected.template==='dress'?['dress','outerwear','layer','shoes','bag']:['top','bottom','outerwear','layer','shoes','bag']; }
+function renderDetails() {
+  const look=state.selected;
+  look.itemIds=look.itemIds.filter(id=>byId[id]);
+  el('separates-template').setAttribute('aria-pressed',String(look.template!=='dress'));
+  el('dress-template').setAttribute('aria-pressed',String(look.template==='dress'));
+  el('details-title').textContent=lookTitle(look);
+  document.querySelector('.detail-subtitle').textContent=look.generated?'Основа по категориям и погоде. Замени вещь, если хочется.':'Состав образа — ниже. Любую вещь можно заменить.';
+  el('look-origin').textContent=look.itemIds.some(id=>byId[id].isDemo)?'Есть демо-вещи':'Твои вещи';
+  el('detail-collage').innerHTML=look.itemIds.map(id=>{const item=byId[id];return `<button class="outfit-piece piece-${item.category}" data-slot="${item.category}" aria-label="Заменить: ${esc(item.name)}">${photo(item)}<span class="piece-dot" aria-hidden="true"></span></button>`;}).join('')||'<p class="empty">Добавь вещи кнопками ниже.</p>';
+  el('outfit-warning').hidden=look.itemIds.every(id=>suitable(byId[id]));
+  el('outfit-warning').textContent='Есть вещь не под выбранную погоду. Можно оставить её или заменить.';
+  el('purchase-summary').textContent=look.itemIds.length?purchaseText(look):'Выбери вещи для образа';
+  el('items').innerHTML=currentSlots().map(category=>{
+    const item=look.itemIds.map(id=>byId[id]).find(item=>item.category===category);
+    return item?`<article class="item">${photo(item)}<h3>${esc(item.name)}</h3>${statusTag(item)}${sourceLink(item)}<button class="secondary" data-slot="${category}" aria-label="Заменить: ${esc(item.name)}">Заменить ↗</button></article>`:`<article class="item slot-card"><button class="build-placeholder" data-slot="${category}">＋ ${categories[category]}</button></article>`;
+  }).join('');
+}
+function renderReplacements() {
+  const current=state.selected.itemIds.find(id=>byId[id].category===state.slot);
+  const candidates=wardrobe.items.filter(item=>item.category===state.slot&&item.id!==current&&(state.all||suitable(item)));
+  el('replacement-title').textContent=categories[state.slot];
+  el('replacement-description').textContent='Свои вещи и «Что купить» · '+(state.all?'вся категория':'подходящие по погоде');
+  el('toggle-all').textContent=state.all?'Только подходящие по погоде ↗':'Показать все в категории ↗';
+  el('toggle-all').setAttribute('aria-pressed',String(state.all));
+  el('replacement-items').innerHTML=candidates.map(item=>`<article class="item">${photo(item)}<h3>${esc(item.name)}</h3>${statusTag(item)}<p>${suitable(item)?'Подходит по погоде':'Не подходит по погоде'}</p><button class="primary" data-replace="${esc(item.id)}">Выбрать</button></article>`).join('')||'<p class="empty">Других подходящих вещей пока нет. Можно показать всю категорию или добавить новую вещь в гардероб.</p>';
+}
+function openLook(event) {
+  const button=event.target.closest('[data-look]'); if(!button) return;
+  const collection=button.dataset.saved==='true'?savedLooks:[...suggestedLooks,...outfits.outfits];
+  const look=collection.find(look=>look.id===button.dataset.look); if(!look) return;
+  state.selected=structuredClone(look); state.selected.template ||= 'separates';
+  renderDetails(); showScreen('details'); el('details-title').focus({preventScroll:true});
+}
+
+// Новая вещь: форма не закрывается при ошибке, данные остаются на экране.
+let photoController=null,photoBusy=false,photoAccepted=false,photoOriginal='',photoCutout='';
+function setPreview(image) { state.photo=image; el('upload-preview').src=image; el('upload-preview').hidden=!image; }
+function photoButtons() {
+  const button=el('add-submit');button.disabled=photoBusy||!photoAccepted;
+  button.textContent=photoBusy?'Готовлю фото…':'Добавить вещь';
+  button.setAttribute('aria-busy',String(photoBusy));
+}
+function cancelPhoto() {state.importVersion++;photoController?.abort();photoController=null;photoBusy=false;photoButtons();}
+function clearPhoto() {cancelPhoto();photoOriginal='';photoCutout='';photoAccepted=false;setPreview('');message('photo-status','');el('photo-actions').hidden=true;photoButtons();}
+function setAddMode(mode) {
+  if(state.mode!==mode){clearPhoto();message('add-message','');}
+  state.mode=mode;
+  el('link-fields').hidden=mode!=='link'; el('item-owner').value=mode==='link'?'wish':'owned';
+  el('product-url').required=mode==='link';
+  el('add-modes').querySelectorAll('button').forEach(button=>button.classList.toggle('active',button.dataset.mode===mode));
+}
+function openAdd() {
+  el('add-form').reset(); clearPhoto(); message('add-message','');
+  setAddMode('photo'); el('add-dialog').showModal();
+}
+function imageLoaded(url) {
+  return new Promise((resolve,reject)=>{
+    const image=new Image(), timer=setTimeout(()=>reject(new Error('Фото не загрузилось. Выберите другой файл.')),15000);
+    image.onload=()=>{clearTimeout(timer);resolve(image);};
+    image.onerror=()=>{clearTimeout(timer);reject(new Error('Не удалось прочитать фото. Попробуйте JPEG, PNG или WebP.'));}; image.src=url;
+  });
+}
+async function processPhoto(blob,version) {
+  if(version!==state.importVersion)return;
+  photoBusy=true;photoAccepted=false;photoButtons();el('photo-actions').hidden=true;
+  message('photo-status','Готовлю фото и убираю фон… Первый запуск может занять чуть дольше.');
+  try {
+    const result=await NosiBackgroundRemoval.remove(blob,{signal:photoController.signal,onProgress:stage=>{
+      if(version===state.importVersion)message('photo-status',stage==='loading'?'Готовлю обработку на устройстве…':'Убираю фон…');
+    }});
+    if(version!==state.importVersion)return;
+    photoCutout=result;setPreview(result);photoAccepted=true;
+    message('photo-status','Фон убран. Проверь края вещи перед сохранением.');
+    el('retry-background').hidden=true;el('original-photo').textContent='Вернуть оригинал';el('photo-actions').hidden=false;
+  }catch(error){
+    if(version!==state.importVersion)return;
+    message('photo-status','Не удалось убрать фон. Можно повторить обработку или использовать оригинал.');
+    el('retry-background').hidden=false;el('original-photo').textContent='Использовать оригинал';el('photo-actions').hidden=false;
+  }finally{if(version===state.importVersion){photoBusy=false;photoButtons();}}
+}
+async function receivePhoto(blob,version) {
+  const objectUrl=URL.createObjectURL(blob);
+  try {
+    const image=await imageLoaded(objectUrl);if(version!==state.importVersion)return;
+    const scale=Math.min(1,1200/Math.max(image.naturalWidth,image.naturalHeight));
+    const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));
+    canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);
+    photoOriginal=canvas.toDataURL('image/png');setPreview(photoOriginal);
+    const prepared=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+    if(!prepared)throw new Error('Не удалось подготовить фото.');
+    await processPhoto(prepared,version);
+  }finally{URL.revokeObjectURL(objectUrl);}
+}
+async function readFile(file) {
+  if(!file)return;
+  clearPhoto();message('add-message','');const version=state.importVersion;
+  if(!file.type.startsWith('image/')||file.size>20*1024*1024){message('add-message','Нужна фотография размером до 20 МБ.');return;}
+  photoController=new AbortController();photoBusy=true;photoButtons();
+  try{await receivePhoto(file,version);}
+  catch(error){if(version===state.importVersion)message('add-message',error.message);}
+  finally{if(version===state.importVersion){photoBusy=false;photoButtons();}}
+}
+async function fetchProductPhoto(url,signal,productUrl) {
+  const proxy=async()=>{
+    const endpoint=location.hostname==='kariineeg.github.io'?'https://nosi-wardrobe.inventivedeer34.chatgpt.site/api/product-photo':'api/product-photo';
+    const response=await fetch(endpoint,{method:'POST',signal,credentials:'omit',headers:{'Content-Type':'application/json'},body:JSON.stringify({url,productUrl})});
+    if(!response.ok)throw new Error('Магазин не разрешил загрузить фото.');
+    return response.blob();
+  };
+  if(new URL(productUrl).hostname==='lichi.com')return proxy();
+  try{
+    const response=await fetch(url,{signal,credentials:'omit',mode:'cors'});
+    if(response.ok&&response.headers.get('content-type')?.startsWith('image/')){
+      const blob=await response.blob();if(blob.size<=20*1024*1024)return blob;
+    }
+  }catch(error){if(error.name==='AbortError')throw error;}
+  // Только публичные фотографии магазинов, без отправки пользовательских файлов.
+  return proxy();
+}
+async function importProduct() {
+  if(el('import-product').disabled)return;
+  const url=shopUrl(el('product-url').value.trim());
+  if(!url){message('add-message','Вставьте HTTPS-ссылку на карточку товара Lamoda, Lichi, LIMÉ или Ekonika.');return;}
+  clearPhoto();const version=state.importVersion;photoController=new AbortController();
+  const controller=photoController;el('import-product').disabled=true;el('import-product').textContent='Загружаю фото…';el('import-product').setAttribute('aria-busy','true');photoBusy=true;photoButtons();message('add-message','Пробую получить фото товара…');
+  const timer=setTimeout(()=>controller.abort(),30000);
+  try{
+    const response=await fetch('https://api.microlink.io/?url='+encodeURIComponent(url),{signal:controller.signal,credentials:'omit'});
+    if(!response.ok)throw new Error();
+    const result=await response.json(),image=safeUrl(result.data?.image?.url);
+    if(result.status!=='success'||!image)throw new Error();
+    const blob=await fetchProductPhoto(image,controller.signal,url);clearTimeout(timer);
+    if(version!==state.importVersion||!el('add-dialog').open)return;
+    if(!el('item-name').value.trim())el('item-name').value=String(result.data.title||'').slice(0,80);
+    message('add-message','Фото товара загружено. Ссылка на магазин сохранится.');
+    await receivePhoto(blob,version);
+  }catch{if(version===state.importVersion)message('add-message','Магазин не отдал фото. Ссылка сохранится вместе с вещью: прикрепи фотографию вручную — фон уберётся автоматически.');}
+  finally{clearTimeout(timer);el('import-product').disabled=false;el('import-product').textContent='Загрузить фото по ссылке';el('import-product').setAttribute('aria-busy','false');if(version===state.importVersion){photoBusy=false;photoButtons();}}
+}
+el('retry-background').onclick=async()=>{
+  if(photoBusy||!photoOriginal)return;
+  cancelPhoto();photoController=new AbortController();const version=state.importVersion;
+  const blob=await(await fetch(photoOriginal)).blob();await processPhoto(blob,version);
+};
+el('original-photo').onclick=()=>{
+  if(photoBusy||!photoOriginal)return;
+  const original=!photoCutout||state.photo!==photoOriginal||!photoAccepted;
+  setPreview(original?photoOriginal:photoCutout);photoAccepted=true;photoButtons();
+  message('photo-status',original?'Выбран оригинал. Его фон останется на фото.':'Выбрано фото без фона.');
+  el('original-photo').textContent=original&&photoCutout?'Вернуть фото без фона':'Использовать оригинал';
+};
+
+el('add-form').onsubmit=async event=>{
+  event.preventDefault(); if(el('add-submit').disabled||!el('add-form').reportValidity()) return;
+  const name=el('item-name').value.trim(), category=el('item-category').value, season=el('item-season').value;
+  const sourceUrl=state.mode==='link'?shopUrl(el('product-url').value.trim()):'';
+  if(!name||!categories[category]||!seasons[season]) {message('add-message','Укажите название, категорию и сезон.');return;}
+  if(state.mode==='link'&&!sourceUrl) {message('add-message','Нужна ссылка на товар одного из выбранных магазинов.');return;}
+  if(!photoAccepted||!validImage(state.photo)) {message('add-message','Сначала загрузите фотографию вещи.');return;}
+  if(sourceUrl&&wardrobe.items.some(item=>item.sourceUrl===sourceUrl&&!item.isDemo)) {message('add-message','Эта ссылка уже добавлена. Найдите вещь в гардеробе или «Что купить».');return;}
+  const item={id:uid(),name,category,season,weatherBands:[...seasons[season]],rainSuitable:el('item-rain').checked,owner:el('item-owner').value,image:state.photo,backgroundRemoved:state.photo===photoCutout,sourceUrl,sourceBrand:sourceUrl?new URL(sourceUrl).hostname:'Моя вещь',isDemo:false};
+  el('add-submit').disabled=true; wardrobe.items.push(item); rebuildIndex();
+  try {await saveData();state.owner=item.owner;state.category='all';updateTabs();renderWardrobe();renderLooks();el('add-dialog').close();showScreen('wardrobe-screen');notify('Вещь добавлена и сохранена в этом браузере.');}
+  catch(error) {wardrobe.items=wardrobe.items.filter(other=>other.id!==item.id);rebuildIndex();message('add-message',error.message);}
+  finally {el('add-submit').disabled=false;}
+};
+function updateTabs() {
+  el('ownership-tabs').querySelectorAll('button').forEach(button=>{button.classList.toggle('active',button.dataset.owner===state.owner);button.setAttribute('aria-pressed',String(button.dataset.owner===state.owner));});
+  el('category-tabs').querySelectorAll('button').forEach(button=>{button.classList.toggle('active',button.dataset.category===state.category);button.setAttribute('aria-pressed',String(button.dataset.category===state.category));});
+}
+el('wardrobe-items').onclick=async event=>{
+  const button=event.target.closest('[data-owner-item]'); if(!button) return;
+  const item=byId[button.dataset.ownerItem], previous=item.owner; button.disabled=true; item.owner=previous==='wish'?'owned':'wish';
+  try {await saveData();renderWardrobe();renderLibrary();renderLooks();renderCalendar();if(state.selected)renderDetails();notify(item.owner==='owned'?'Вещь уже в гардеробе':'Вещь перенесена в «Что купить»');}
+  catch(error) {item.owner=previous;button.disabled=false;notify(error.message);}
+};
+
+// Сохранённые образы используют ссылки на вещи: смена статуса видна сразу.
+el('save-look').onclick=()=>{
+  const ids=state.selected.itemIds, required=state.selected.template==='dress'?['dress','shoes']:['top','bottom','shoes'];
+  if(!required.every(category=>ids.some(id=>byId[id].category===category))) {notify('Для полного образа добавьте '+(state.selected.template==='dress'?'платье и обувь.':'верх, низ и обувь.'));return;}
+  if(!storageReady) {notify('Для сохранения нужно разрешить хранение данных в браузере.');return;}
+  el('look-date').value=state.date;el('look-name').value=lookTitle(state.selected);el('look-folder').value=state.selected.folder||'';message('save-message','');el('save-dialog').showModal();
+};
+el('save-form').onsubmit=async event=>{
+  event.preventDefault();if(el('save-submit').disabled)return;
+  const title=el('look-name').value.trim(),folder=el('look-folder').value.trim()||'Без папки';
+  if(!el('save-form').reportValidity())return;
+  if(!title){message('save-message','Укажите название образа — одних пробелов недостаточно.');el('look-name').focus();return;}
+  const previous=structuredClone(savedLooks), existing=savedLooks.some(look=>look.id===state.selected.id);
+  const date=el('look-date').value;
+  if(date&&!/^\d{4}-\d{2}-\d{2}$/.test(date)){message('save-message','Укажите корректную дату.');return;}
+  const dates=[...new Set([...(state.selected.dates||[]),...(date?[date]:[])])];
+  const look={...structuredClone(state.selected),id:existing?state.selected.id:uid(),title,folder,dates};
+  if(existing)savedLooks=savedLooks.map(old=>old.id===look.id?look:old);else savedLooks.push(look);
+  el('save-submit').disabled=true;
+  try {await saveData();state.selected=structuredClone(look);renderDetails();renderLibrary();renderLooks();renderCalendar();el('save-dialog').close();notify('Образ сохранён в папке «'+folder+'».');}
+  catch(error){savedLooks=previous;message('save-message',error.message);}
+  finally{el('save-submit').disabled=false;}
+};
+function changeTemplate(template) {
+  state.selected.template=template;
+  state.selected.itemIds=state.selected.itemIds.filter(id=>template==='dress'?!['top','bottom'].includes(byId[id].category):byId[id].category!=='dress');
+  renderDetails();
+}
+el('new-look').onclick=()=>{state.selected={id:null,title:'Мой образ',template:'separates',itemIds:[]};renderDetails();showScreen('details');};
+el('separates-template').onclick=()=>changeTemplate('separates');el('dress-template').onclick=()=>changeTemplate('dress');
+el('nav-today').onclick=el('close-details').onclick=()=>{renderLooks();showScreen('today-screen');};
+el('nav-wardrobe').onclick=()=>{renderWardrobe();showScreen('wardrobe-screen');};
+el('nav-library').onclick=()=>{renderLibrary();showScreen('library-screen');};
+el('open-weather').onclick=()=>el('weather-dialog').showModal();
+el('nav-account').onclick=()=>{renderAccount();showScreen('account-screen');};
+el('account-about').onclick=()=>el('about-dialog').showModal();
+el('open-inspiration').onclick=()=>{renderInspiration();showScreen('inspiration-screen');};
+el('cancel-replacement').onclick=()=>el('replacement').close();
+el('add-item').onclick=openAdd;el('import-product').onclick=importProduct;
+el('item-file').onchange=event=>readFile(event.target.files[0]);el('item-camera').onchange=event=>readFile(event.target.files[0]);
+el('product-url').oninput=()=>clearPhoto();
+el('add-dialog').addEventListener('close',cancelPhoto);
+el('add-modes').onclick=event=>{const button=event.target.closest('[data-mode]');if(button)setAddMode(button.dataset.mode);};
+document.querySelector('.wordmark').onclick=event=>{event.preventDefault();showScreen('today-screen');};
+document.querySelectorAll('[data-close]').forEach(button=>button.onclick=()=>el(button.dataset.close).close());
+el('weather-form').onsubmit=async event=>{
+  event.preventDefault();const temperature=el('temperature').valueAsNumber;
+  if(!Number.isFinite(temperature)||!el('weather-form').reportValidity())return;
+  manualWeather[state.date]={temperature,rain:el('precipitation').value==='rain'};applyDateWeather();renderLooks();el('weather-dialog').close();
+  try {await saveData();}catch(error){notify(error.message);}
+};
+el('outfits').onclick=el('saved-looks').onclick=openLook;
+el('detail-collage').onclick=el('items').onclick=event=>{const button=event.target.closest('[data-slot]');if(!button)return;state.slot=button.dataset.slot;state.all=false;renderReplacements();el('replacement').showModal();};
+el('toggle-all').onclick=()=>{state.all=!state.all;renderReplacements();};
+el('replacement-items').onclick=event=>{
+  const button=event.target.closest('[data-replace]');if(!button)return;
+  state.selected.itemIds=state.selected.itemIds.filter(id=>byId[id].category!==state.slot);state.selected.itemIds.push(button.dataset.replace);el('replacement').close();renderDetails();
+};
+el('category-tabs').onclick=event=>{const button=event.target.closest('[data-category]');if(!button)return;state.category=button.dataset.category;updateTabs();renderWardrobe();};
+el('ownership-tabs').onclick=event=>{const button=event.target.closest('[data-owner]');if(!button)return;state.owner=button.dataset.owner;updateTabs();renderWardrobe();};
+document.addEventListener('error',event=>{if(event.target.tagName==='IMG')event.target.closest('.photo-wrap')?.classList.add('failed');},true);
+el('photo-credits').innerHTML=wardrobe.items.map(item=>`<a href="${esc(safeUrl(item.sourceUrl))}" target="_blank" rel="noopener noreferrer">${esc(item.name)} · ${esc(item.sourceBrand)} ↗</a>`).join('');
+// Ник и фото профиля сохраняются локально, без имитации регистрации.
+function profileButtonState(){el('save-profile').disabled=!storageReady||profilePhotoPending||profileSaving;el('save-profile').textContent=profilePhotoPending?'Готовлю фото…':profileSaving?'Сохраняю…':'Сохранить профиль';}
+function showProfileAvatar(image){el('profile-avatar').hidden=!image;el('profile-avatar-placeholder').hidden=Boolean(image);if(image)el('profile-avatar').src=image;else el('profile-avatar').removeAttribute('src');}
+function renderAccount(){
+  el('profile-display-name').textContent=[profile.firstName,profile.lastName].filter(Boolean).join(' ')||(profile.nickname?'@'+profile.nickname:'Твой профиль');
+  el('profile-first-name').value=profile.firstName||'';el('profile-last-name').value=profile.lastName||'';
+  el('profile-nickname').value=profile.nickname?'@'+profile.nickname:'';profileDraftPhoto=profile.photo;
+  showProfileAvatar(profileDraftPhoto);profileButtonState();
+}
+el('profile-photo-input').onchange=async event=>{
+  const file=event.target.files[0];if(!file)return;
+  const version=++profilePhotoVersion;
+  if(!file.type.startsWith('image/')||file.size>20*1024*1024){profilePhotoPending=false;profileButtonState();message('profile-message','Выбери фотографию размером до 20 МБ.');return;}
+  profilePhotoPending=true;profileButtonState();message('profile-message','Готовлю фото профиля…');
+  const objectUrl=URL.createObjectURL(file);
+  try{
+    const image=await imageLoaded(objectUrl),scale=Math.min(1,512/Math.max(image.naturalWidth,image.naturalHeight));
+    const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));
+    const context=canvas.getContext('2d');context.fillStyle='#fff';context.fillRect(0,0,canvas.width,canvas.height);context.drawImage(image,0,0,canvas.width,canvas.height);
+    if(version!==profilePhotoVersion)return;
+    profileDraftPhoto=canvas.toDataURL('image/jpeg',0.85);showProfileAvatar(profileDraftPhoto);message('profile-message','Фото готово. Нажми «Сохранить профиль».');
+  }catch(error){if(version===profilePhotoVersion)message('profile-message',error.message);}
+  finally{URL.revokeObjectURL(objectUrl);if(version===profilePhotoVersion){profilePhotoPending=false;profileButtonState();}}
+};
+el('profile-form').onsubmit=async event=>{
+  event.preventDefault();if(profileSaving||profilePhotoPending||!el('profile-form').reportValidity())return;
+  const firstName=el('profile-first-name').value.trim(),lastName=el('profile-last-name').value.trim(),nickname=el('profile-nickname').value.trim().replace(/^@+/,'').trim();
+  if(nickname.length<2){message('profile-message','Никнейм должен содержать хотя бы два символа после @.');el('profile-nickname').focus();return;}
+  const previous=profile;profile={firstName,lastName,nickname,photo:profileDraftPhoto};profileSaving=true;profileButtonState();
+  try{await saveData();renderAccount();message('profile-message','Профиль сохранён на этом устройстве.');}
+  catch(error){profile=previous;message('profile-message',error.message);}
+  finally{profileSaving=false;profileButtonState();}
+};
+
+// Календарь хранит назначения образов независимо от прогноза.
+function dateKey(date) { return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`; }
+function dayLabel(key) { return new Date(key+'T12:00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'long'}); }
+function renderCalendar() {
+  const start=new Date();start.setHours(12,0,0,0);start.setDate(start.getDate()-((start.getDay()+6)%7)+state.weekOffset*7);
+  const days=Array.from({length:7},(_,i)=>{const d=new Date(start);d.setDate(start.getDate()+i);return d;});
+  el('week-label').textContent=dayLabel(dateKey(days[0]))+' — '+dayLabel(dateKey(days[6]));
+  el('week-days').innerHTML=days.map(date=>{
+    const key=dateKey(date),count=savedLooks.filter(look=>look.dates?.includes(key)).length;
+    return `<button data-date="${key}" class="${key===state.date?'active':''}" aria-pressed="${key===state.date}" aria-label="${dayLabel(key)}, образов: ${count}"><span>${date.toLocaleDateString('ru-RU',{weekday:'short'})}</span><strong>${date.getDate()}</strong><small>${count?count+' обр.':'·'}</small></button>`;
+  }).join('');
+  const planned=savedLooks.filter(look=>look.dates?.includes(state.date));
+  el('planned-title').textContent='На '+dayLabel(state.date);
+  el('planned-looks').innerHTML=planned.length?planned.map((look,index)=>lookCard(look,index,true)+`<button class="secondary" data-unschedule="${esc(look.id)}">Убрать этот образ с даты</button>`).join(''):'<p class="calendar-note">Пока нет образов на эту дату. Сохрани понравившийся — можно несколько.</p>';
+}
+function changeWeek(direction) {
+  state.weekOffset+=direction;
+  const date=new Date();date.setHours(12,0,0,0);date.setDate(date.getDate()-((date.getDay()+6)%7)+state.weekOffset*7);
+  state.date=dateKey(date);applyDateWeather();renderCalendar();renderLooks();
+}
+function applyDateWeather() {
+  const value=manualWeather[state.date]||forecast[state.date];
+  state.weatherAvailable=Boolean(value);
+  if(value) {
+    state.temperature=value.temperature;state.rain=value.rain;setBand();
+    const manual=Boolean(manualWeather[state.date]);
+    state.weatherLabel=manual?`${dayLabel(state.date)} · указано вручную`:`${locationChoice?.name||'Прогноз'} · ${dayLabel(state.date)} · ${state.date===dateKey(new Date())?'сейчас':'дневной прогноз'} · Open-Meteo`;
+    el('temperature').value=state.temperature;el('precipitation').value=state.rain?'rain':'dry';
+  } else state.weatherLabel=`На ${dayLabel(state.date)} погода не задана. Образы показаны без учёта погоды.`;
+}
+async function fetchJSON(url) {
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
+  try {const response=await fetch(url,{signal:controller.signal,credentials:'omit'});if(!response.ok)throw new Error();return await response.json();}
+  finally {clearTimeout(timer);}
+}
+async function fetchWeather(clearManual=false) {
+  if(!locationChoice)return;
+  const request=++weatherRequest;
+  el('refresh-weather').disabled=true;message('weather-message','Загружаю прогноз…');
+  try {
+    const params=new URLSearchParams({latitude:locationChoice.latitude,longitude:locationChoice.longitude,current:'temperature_2m,precipitation',daily:'temperature_2m_max,precipitation_sum',forecast_days:'16',past_days:'7',timezone:'auto'});
+    const data=await fetchJSON('https://api.open-meteo.com/v1/forecast?'+params);
+    if(request!==weatherRequest)return;
+    const result={};
+    (data.daily?.time||[]).forEach((date,i)=>{const temperature=data.daily.temperature_2m_max[i],rain=data.daily.precipitation_sum[i];if(Number.isFinite(temperature)&&Number.isFinite(rain))result[date]={temperature:Math.round(temperature),rain:rain>0};});
+    if(Number.isFinite(data.current?.temperature_2m)&&Number.isFinite(data.current?.precipitation))result[data.current.time.slice(0,10)]={temperature:Math.round(data.current.temperature_2m),rain:data.current.precipitation>0};
+    if(!Object.keys(result).length)throw new Error();
+    forecast=result;if(clearManual)delete manualWeather[state.date];
+    applyDateWeather();renderLooks();el('refresh-weather').hidden=false;
+    message('weather-message','Прогноз загружен: '+locationChoice.name+'. На дальние даты можно указать погоду вручную.');
+    try {await saveData();}catch(error){notify(error.message);}
+  } catch {if(request===weatherRequest)message('weather-message','Не удалось получить прогноз. Попробуйте ещё раз или укажите погоду вручную.');}
+  finally {if(request===weatherRequest)el('refresh-weather').disabled=false;}
+}
+el('find-city').onclick=async()=>{
+  const name=el('city-name').value.trim();
+  if(name.length<2){message('weather-message','Введите название города, минимум 2 буквы.');return;}
+  const button=el('find-city');button.disabled=true;el('city-results').replaceChildren();message('weather-message','Ищу город…');
+  try {
+    const data=await fetchJSON('https://geocoding-api.open-meteo.com/v1/search?'+new URLSearchParams({name,count:'5',language:'ru',format:'json'}));
+    const results=(data.results||[]).filter(city=>Number.isFinite(city.latitude)&&Number.isFinite(city.longitude));
+    message('weather-message',results.length?'Выберите нужный город.':'Город не найден. Уточните название или укажите погоду вручную.');
+    results.forEach(city=>{
+      const choice=document.createElement('button');choice.type='button';choice.textContent=[city.name,city.admin1,city.country].filter(Boolean).join(', ');
+      choice.onclick=()=>{locationChoice={name:city.name,latitude:city.latitude,longitude:city.longitude};el('city-results').replaceChildren();fetchWeather(true);};el('city-results').append(choice);
+    });
+  }catch{message('weather-message','Поиск недоступен. Можно указать погоду вручную.');}
+  finally{button.disabled=false;}
+};
+el('use-geolocation').onclick=()=>{
+  if(!window.isSecureContext){message('weather-message','Для геопозиции нужна защищённая HTTPS-ссылка. Сейчас можно выбрать город или указать погоду вручную.');return;}
+  if(!navigator.geolocation){message('weather-message','Геопозиция недоступна. Выберите город или задайте погоду вручную.');return;}
+  el('use-geolocation').disabled=true;message('weather-message','Ожидаю разрешение на геопозицию…');
+  navigator.geolocation.getCurrentPosition(position=>{
+    el('use-geolocation').disabled=false;
+    locationChoice={name:'Моё местоположение',latitude:Number(position.coords.latitude.toFixed(2)),longitude:Number(position.coords.longitude.toFixed(2))};
+    fetchWeather(true);
+  },()=>{el('use-geolocation').disabled=false;message('weather-message','Местоположение не определено. Выберите город или укажите погоду вручную.');},{timeout:12000,maximumAge:600000,enableHighAccuracy:false});
+};
+el('refresh-weather').onclick=()=>fetchWeather(true);
+el('previous-week').onclick=()=>changeWeek(-1);el('next-week').onclick=()=>changeWeek(1);
+el('week-days').onclick=event=>{const button=event.target.closest('[data-date]');if(!button)return;state.date=button.dataset.date;applyDateWeather();renderCalendar();renderLooks();};
+el('planned-looks').onclick=async event=>{
+  const button=event.target.closest('[data-unschedule]');
+  if(!button){openLook(event);return;}
+  const look=savedLooks.find(look=>look.id===button.dataset.unschedule),previous=[...(look.dates||[])];
+  button.disabled=true;look.dates=previous.filter(date=>date!==state.date);
+  try{await saveData();renderCalendar();notify('Образ убран с даты, но остался в библиотеке.');}catch(error){look.dates=previous;button.disabled=false;notify(error.message);}
+};
+
+
+// Небольшая редакционная подборка: подписи, авторы, фото и первоисточники.
+const inspirations = [
+  {
+    "id": "office",
+    "title": "Собранно и без лишнего",
+    "tag": "office",
+    "author": "Street style · фото Streetstyleshooters",
+    "credit": "Публикация: Laura Tortora, Vogue Italia, 2021",
+    "description": "Жакет и спокойная основа — идея для рабочего дня.",
+    "image": "https://compass-media.vogue.it/photos/605de6bd064e9241d46edd3f/master/w_1600%2Cc_limit/GettyImages-1305266693.jpg",
+    "source": "https://www.vogue.it/moda/article/outfit-primavera-2021-idee-look-eleganti-mezza-stagione-foto",
+    "products": [
+      "shirt",
+      "trousers",
+      "loafers"
+    ]
+  },
+  {
+    "id": "casual",
+    "title": "Тренч в городском ритме",
+    "tag": "casual",
+    "author": "Леони Ханне · фото Jeremy Moeller / Getty Images",
+    "credit": "Публикация: Laura Tortora, Vogue Italia, 2021",
+    "description": "Знакомый силуэт тренча и выразительные аксессуары.",
+    "image": "https://compass-media.vogue.it/photos/605df0246354b9ec7868b083/2%3A3/w_2560%2Cc_limit/GettyImages-1306556121.jpg",
+    "source": "https://www.vogue.it/moda/article/outfit-primavera-2021-idee-look-eleganti-mezza-stagione-foto",
+    "products": [
+      "trench",
+      "bag"
+    ]
+  },
+  {
+    "id": "evening",
+    "title": "Вечерний минимализм",
+    "tag": "evening",
+    "author": "София Ричи · фото Amy Sussman / Getty Images",
+    "credit": "Публикация: Ángela Belda, Vogue España, 2023",
+    "description": "Лаконичный чёрный силуэт и небольшие акценты.",
+    "image": "https://media.vogue.es/photos/6474ac63b0f019ed08d8887c/2%3A3/w_2560%2Cc_limit/GettyImages-1388086730.jpg",
+    "source": "https://www.vogue.es/articulos/tendencias-look-sofia-richie-estilo",
+    "products": []
+  }
+];
+let inspirationTag='all';
+const tagNames={office:'Офис',casual:'Повседневное',evening:'Вечер'};
+function renderInspiration() {
+  const query=el('inspiration-search').value.trim().toLocaleLowerCase('ru');
+  const cards=inspirations.filter(card=>(inspirationTag==='all'||card.tag===inspirationTag)&&[card.title,card.author,card.description,tagNames[card.tag]].join(' ').toLocaleLowerCase('ru').includes(query));
+  el('inspiration-results').innerHTML=cards.map(card=>`<article class="inspiration-card">
+    <img src="${esc(card.image)}" alt="${esc(card.title+' — '+card.author)}" loading="lazy" referrerpolicy="no-referrer">
+    <div class="inspiration-card-heading"><h2>${esc(card.title)}</h2><button type="button" class="inspiration-more" data-inspiration-details="${esc(card.id)}" aria-label="Подробнее: ${esc(card.title)}" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button></div>
+  </article>`).join('')||'<p class="empty">В этой подборке ничего не найдено. Попробуй другое слово или тег.</p>';
+}
+el('inspiration-results').onclick=event=>{
+  const button=event.target.closest('[data-inspiration-details]');if(!button)return;
+  const card=inspirations.find(card=>card.id===button.dataset.inspirationDetails);if(!card)return;
+  el('inspiration-details-title').textContent=card.title;
+  el('inspiration-details-content').innerHTML=`<span class="inspiration-tag">${tagNames[card.tag]}</span><p>${esc(card.description)}</p><p>${esc(card.author)}<br>${esc(card.credit)}</p>
+    <a href="${esc(safeUrl(card.source))}" target="_blank" rel="noopener noreferrer">Фото и публикация в источнике ↗</a>
+    ${card.products.length?`<h3>Похожие вещи</h3><p class="form-help">Аналоги из капсулы НОСИ, а не подтверждённые артикулы с фото.</p>${card.products.filter(id=>byId[id]).map(id=>`<a href="${esc(safeUrl(byId[id].sourceUrl))}" target="_blank" rel="noopener noreferrer">${esc(byId[id].name)} ↗</a>`).join('')}`:'<p class="form-help">Точные артикулы этого образа не указаны в подборке.</p>'}`;
+  el('inspiration-details').showModal();
+};
+el('inspiration-search').oninput=renderInspiration;
+el('inspiration-tags').onclick=event=>{
+  const button=event.target.closest('[data-tag]');if(!button)return;
+  inspirationTag=button.dataset.tag;
+  el('inspiration-tags').querySelectorAll('button').forEach(tab=>{tab.classList.toggle('active',tab===button);tab.setAttribute('aria-pressed',String(tab===button));});
+  renderInspiration();
+};
+
+loadData();
+
+  </script>
+</body>
+</html>

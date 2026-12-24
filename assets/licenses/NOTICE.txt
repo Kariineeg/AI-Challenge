@@ -1,0 +1,11 @@
+НОСИ: локальное автоматическое удаление фона
+
+ONNX Runtime Web 1.17.3 — Microsoft Corporation, MIT.
+Source: https://github.com/microsoft/onnxruntime/tree/v1.17.3
+Full license: onnxruntime.txt
+
+U²-Net / U2Netp — Xuebin Qin and contributors, Apache-2.0.
+Source: https://github.com/xuebinqin/U-2-Net
+Model mirror: https://huggingface.co/edgetools/u2netp
+Full license: u2net.txt
+Model file is unmodified. Tensor preparation and alpha compositing are implemented in NОСИ.
